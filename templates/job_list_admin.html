@@ -1,0 +1,1355 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Job Management{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        width: 95%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        backdrop-filter: blur(8px);
+    }
+    
+    .admin-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+    }
+    
+    .header-stats {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+    }
+    
+    .stat-item {
+        text-align: center;
+        color: #ffffff;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #FFD700;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        color: #ccc;
+    }
+    
+    .add-job-btn {
+        padding: 12px 24px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+    }
+    
+    .add-job-btn:hover {
+        background-color: #218838;
+    }
+    
+    .filters-section {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 20px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        align-items: center;
+    }
+    
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .filter-label {
+        font-size: 14px;
+        color: #ffffff;
+        font-weight: 500;
+    }
+    
+    .filter-select, .filter-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        padding: 8px 12px;
+        color: #ffffff;
+        font-size: 14px;
+    }
+    
+    .filter-select option {
+        background: rgba(44, 62, 80, 0.9);
+        color: #ffffff;
+    }
+    
+    .filter-input::placeholder {
+        color: #ccc;
+    }
+    
+    .jobs-table-container {
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        backdrop-filter: blur(8px);
+        overflow-x: auto;
+    }
+    
+    .jobs-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    
+    .jobs-table th {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #FFD700;
+        font-weight: 600;
+        padding: 15px 12px;
+        text-align: left;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        font-size: 14px;
+    }
+    
+    .jobs-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f1f1f1;
+        font-size: 14px;
+        vertical-align: top;
+    }
+    
+    .jobs-table tr:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .job-title-cell {
+        font-weight: 600;
+        color: #ffffff;
+        max-width: 200px;
+    }
+    
+    .company-cell {
+        color: #ccc;
+        max-width: 150px;
+    }
+    
+    .location-cell {
+        color: #ccc;
+        max-width: 120px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+        text-align: center;
+        min-width: 60px;
+    }
+    
+    .status-active {
+        background-color: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+        border: 1px solid #28a745;
+    }
+    
+    .status-paused {
+        background-color: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+        border: 1px solid #ffc107;
+    }
+    
+    .status-closed {
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+        border: 1px solid #dc3545;
+    }
+    
+    .applications-count {
+        background-color: rgba(0, 123, 255, 0.2);
+        color: #007bff;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid #007bff;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    
+    .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
+        font-size: 16px;
+    }
+    
+    .action-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .edit-btn {
+        color: #ffc107;
+    }
+    
+    .delete-btn {
+        color: #dc3545;
+    }
+    
+    .view-btn {
+        color: #17a2b8;
+    }
+    
+    .applications-btn {
+        color: #6f42c1;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .pagination button {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        padding: 8px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    
+    .pagination button:hover:not(:disabled) {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .pagination .active {
+        background-color: #FFD700;
+        color: #000;
+        border-color: #FFD700;
+    }
+    
+    .bulk-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .bulk-select {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        padding: 6px 10px;
+        color: #ffffff;
+        font-size: 14px;
+    }
+    
+    .bulk-btn {
+        padding: 6px 12px;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    
+    .bulk-btn:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .checkbox-cell {
+        width: 40px;
+        text-align: center;
+    }
+    
+    .job-checkbox {
+        transform: scale(1.2);
+        accent-color: #FFD700;
+    }
+    
+    .posted-date {
+        color: #aaa;
+        font-size: 13px;
+    }
+    
+    .job-type-badge {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #ccc;
+        padding: 2px 6px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    
+    .no-jobs {
+        text-align: center;
+        padding: 40px;
+        color: #ccc;
+        font-size: 16px;
+    }
+
+    /* Dialog Styles */
+    .dialog-overlay {
+        position: fixed;
+        top: 30px;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .dialog-content {
+        background: linear-gradient(135deg, rgba(44, 62, 80, 0.95), rgba(52, 73, 94, 0.95));
+        border-radius: 15px;
+        padding: 0;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dialog-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #ffffff;
+        cursor: pointer;
+        z-index: 10;
+        padding: 5px;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+    }
+
+    .dialog-close:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .company-banner {
+        height: 120px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px 15px 0 0;
+        position: relative;
+    }
+
+    .job-detail-header {
+        padding: 30px;
+        text-align: center;
+        position: relative;
+        margin-top: -60px;
+    }
+
+    .detail-company-logo {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .job-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 15px 0 10px;
+        line-height: 1.3;
+    }
+
+    .company-name {
+        font-size: 18px;
+        color: #FFD700;
+        margin: 5px 0;
+        font-weight: 600;
+    }
+
+    .verified-badge {
+        background-color: #28a745;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        margin-left: 8px;
+        font-weight: bold;
+    }
+
+    .job-location {
+        font-size: 16px;
+        color: #ccc;
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .job-meta {
+        font-size: 14px;
+        color: #aaa;
+        margin: 10px 0;
+    }
+
+    .job-description, .job-responsibilities, .job-requirements {
+        padding: 0 30px 25px;
+    }
+
+    .job-section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #FFD700;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .job-description p {
+        color: #f1f1f1;
+        line-height: 1.6;
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .job-responsibilities ul, .job-requirements ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .job-responsibilities li, .job-requirements li {
+        color: #f1f1f1;
+        padding: 8px 0;
+        padding-left: 25px;
+        position: relative;
+        line-height: 1.5;
+        font-size: 15px;
+    }
+
+    .job-responsibilities li:before {
+        content: "▸";
+        color: #28a745;
+        position: absolute;
+        left: 0;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .job-requirements li:before {
+        content: "✓";
+        color: #FFD700;
+        position: absolute;
+        left: 0;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .actions {
+        padding: 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 0 0 15px 15px;
+    }
+
+    .apply-button {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .apply-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+
+    .action-buttons .action-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 18px;
+        margin-left: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .action-buttons .action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .applications-count {
+        cursor: pointer;
+    }
+
+    /* Test Questions Dialog Styles */
+    .test-dialog-header {
+    padding: 30px 30px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .test-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFD700;
+    margin: 0;
+    }
+
+    .test-questions-container {
+    padding: 20px 30px;
+    max-height: 50vh;
+    overflow-y: auto;
+    }
+
+    .question-item {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.2s ease;
+    }
+
+    .question-item:hover {
+    background: rgba(255, 255, 255, 0.12);
+    }
+
+    .question-number {
+    display: inline-block;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    min-width: 60px;
+    text-align: center;
+    }
+
+    .question-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 15px;
+    line-height: 1.4;
+    padding-left: 10px;
+    }
+
+    .question-text-container {
+    position: relative;
+    }
+
+    .question-textarea {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 15px;
+    color: #f1f1f1;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-textarea:focus {
+    outline: none;
+    border-color: #FFD700;
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
+    }
+
+    .question-textarea::placeholder {
+    color: #888;
+    }
+
+    .test-actions {
+    padding: 25px 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 0 0 15px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    }
+
+    .regen-btn-grp {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1em;
+    }
+
+    .regen-btn {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .regen-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .regen-btn:active {
+    transform: translateY(0);
+    }
+
+    .save-regen-btn {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .save-regen-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+
+    .save-regen-btn:active {
+    transform: translateY(0);
+    }
+
+    .save-regen-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .regen-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #FFD700;
+    font-size: 14px;
+    }
+
+    .loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-top: 2px solid #FFD700;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 10px;
+    }
+
+    @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+    }
+
+    .question-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    }
+
+    .question-type-badge {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ccc;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    }
+
+    /* Scrollbar styling for questions container */
+    .test-questions-container::-webkit-scrollbar {
+    width: 6px;
+    }
+
+    .test-questions-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    }
+
+    .test-questions-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 215, 0, 0.3);
+    border-radius: 3px;
+    }
+
+    .test-questions-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 215, 0, 0.5);
+    }
+
+    .test-dialog-content {
+        padding: 20px 25px;
+    }
+
+    .test-dialog-header {
+        margin-bottom: 15px;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 150px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 15px;
+        color: #ECF0F1;
+        font-size: 1rem;
+        line-height: 1.5;
+        resize: vertical;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: #3498DB;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+</style>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1 class="admin-title">Job Management</h1>
+        <div class="header-stats">
+            <div class="stat-item">
+                <div class="stat-number">{{ jobs|length }}</div>
+                <div class="stat-label">Total Jobs</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ jobs|selectattr('status', 'equalto', 'active')|list|length }}</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ applications|default(0) }}</div>
+                <div class="stat-label">Applications</div>
+            </div>
+            <button class="add-job-btn" onclick="addNewJob()">+ Add Job</button>
+        </div>
+    </div>
+    
+    <div class="filters-section">
+        <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-select" id="status-filter" onchange="filterJobs()">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+                <option value="closed">Closed</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Type</label>
+            <select class="filter-select" id="type-filter" onchange="filterJobs()">
+                <option value="">All Types</option>
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="contract">Contract</option>
+                <option value="internship">Internship</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Location</label>
+            <select class="filter-select" id="location-filter" onchange="filterJobs()">
+                <option value="">All Locations</option>
+                {% for location in unique_locations %}
+                <option value="{{ location }}">{{ location }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Search</label>
+            <input type="text" class="filter-input" placeholder="Search jobs..." id="search-filter" onkeyup="filterJobs()">
+        </div>
+    </div>
+    
+    <div class="jobs-table-container">
+        <div class="bulk-actions">
+            <select class="bulk-select" id="bulk-action">
+                <option value="">Bulk Actions</option>
+                <option value="activate">Activate Selected</option>
+                <option value="pause">Pause Selected</option>
+                <option value="close">Close Selected</option>
+                <option value="delete">Delete Selected</option>
+            </select>
+            <button class="bulk-btn" onclick="executeBulkAction()">Apply</button>
+            <span id="selected-count" style="color: #ccc; font-size: 14px; margin-left: 10px;"></span>
+        </div>
+        
+        {% if jobs %}
+        <table class="jobs-table">
+            <thead>
+                <tr>
+                    <th class="checkbox-cell">
+                        <input type="checkbox" id="select-all" onchange="toggleSelectAll()" class="job-checkbox">
+                    </th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Applications</th>
+                    <th>Posted Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="jobs-tbody">
+                {% for job in jobs %}
+                <tr class="job-row" data-job-id="{{ job.id }}" data-status="{{ job.status|default('active') }}" data-type="{{ job.type }}" data-location="{{ job.location }}">
+                    <td class="checkbox-cell">
+                        <input type="checkbox" class="job-checkbox row-checkbox" value="{{ job.id }}" onchange="updateSelectedCount()">
+                    </td>
+                    <td class="job-title-cell">{{ job.title }}</td>
+                    <td class="company-cell">{{ job.company|default('Company Name') }}</td>
+                    <td class="location-cell">{{ job.location }}</td>
+                    <td>
+                        <span class="job-type-badge">{{ job.type }}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ job.status|default('active') }}">
+                            {{ job.status|default('active')|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <span onclick="viewApplications({{ job.id }})" class="applications-count">{{ job.applications_count|default(0) }}</span>
+                    </td>
+                    <td class="posted-date">{{ job.posted_date }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view-btn" onclick="showJobDialog({{ job.id }}, 'details')" title="View Job">👁️</button>
+                            <!-- <button class="action-btn edit-btn" onclick="editJob({{ job.id }})" title="Edit Job">✏️</button>-->
+                            <button class="action-btn applications-btn" onclick="showJobDialog({{ job.id }}, 'test')" title="View Test Questions">📋</button>
+                            <button class="action-btn config-btn" onclick="configureJob()" title="Configure Job">⚙️</button>
+                            <button class="action-btn delete-btn" onclick="deleteJob({{ job.id }})" title="Delete Job">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="pagination">
+            <button onclick="changePage(-1)" id="prev-btn">← Previous</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button onclick="changePage(1)" id="next-btn">Next →</button>
+        </div>
+        {% else %}
+        <div class="no-jobs">
+            <p>No jobs found. Click "Add Job" to create your first job listing.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Job Detail Dialog -->
+<div class="dialog-overlay" id="job-dialog">
+    <div class="dialog-content">
+        <button class="dialog-close" onclick="closeJobDialog()">&times;</button>
+        <div id="job-dialog-content">
+            <!-- Job details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Hidden job details templates -->
+<div style="display: none;">
+    {% for job in jobs %}
+    <div id="job-detail-{{ job.id }}">
+        <div class="company-banner"></div>
+        
+        <div class="job-detail-header">
+            <div class="detail-company-logo">{{ job.company[0]|upper if job.company else 'C' }}</div>
+            <h2 class="job-title">{{ job.title }}</h2>
+            <p class="company-name">{{ job.company|default('Company Name') }} <span class="verified-badge">✓</span></p>
+            <p class="job-location"><span style="margin-right: 10px;">📍</span>{{ job.location }}</p>
+            <p class="job-meta">{{ job.type }} | Posted on {{ job.posted_date }}</p>
+        </div>
+        
+        <div class="job-description">
+            <div class="job-section-title">Description:</div>
+            <p>{{ job.description|default('No description available for this position.') }}</p>
+        </div>
+
+        <div class="job-responsibilities">
+            <div class="job-section-title">Key Responsibilities:</div>
+            <ul>
+                {% if job.responsibilities %}
+                    {% for item in job.responsibilities %}
+                        {% set parts = item.split(':') %}
+                        <li>
+                            <strong>{{ parts[0] }}:</strong> 
+                            {{ parts[1] if parts|length > 1 else '' }}
+                        </li>
+                    {% endfor %}
+                {% else %}
+                    <li>Responsibilities will be discussed during the interview process</li>
+                    <li>Collaborate with team members on various projects</li>
+                    <li>Contribute to the growth and success of the organization</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="job-requirements">
+            <div class="job-section-title">Requirements:</div>
+            <ul>
+                {% if job.requirements %}
+                    {% for item in job.requirements %}
+                        {% set parts = item.split(':') %}
+                        <li>
+                            <strong>{{ parts[0] }}:</strong> 
+                            {{ parts[1] if parts|length > 1 else '' }}
+                        </li>
+                    {% endfor %}
+                {% else %}
+                    <li>Relevant experience in the field</li>
+                    <li>Strong communication and interpersonal skills</li>
+                    <li>Ability to work independently and as part of a team</li>
+                {% endif %}
+            </ul>
+        </div>
+        
+        <!-- <div class="actions">
+            <button class="apply-button" onclick="applyNow({{ job.id }})">Apply Now</button>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="shareJob({{ job.id }})" title="Share Job">📤</button>
+                <button class="action-btn" onclick="showJobOptions({{ job.id }})" title="More Options">⋮</button>
+            </div>
+        </div> -->
+    </div>
+    {% endfor %}
+</div>
+
+<!-- hidden test generation template -->
+<div style="display: none;">
+    {% for job in jobs %}
+    <div id="test-detail-{{ job.id }}" class="test-dialog-content">
+        <div class="test-dialog-header">
+            <h2>Test Questions</h2>
+        </div>
+        <div class="questions-container">
+            {% for question in job.test.questions %}
+            <div id="question-{{ question.id }}">
+                <div class="question-title">
+                    {{ question.title }}
+                </div>
+                <div>
+                    <textarea >{{ question.question_text }}</textarea>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="regen-btn-grp">
+            <button type="button" class="regen-btn" onclick="regenerateQn({{ job.test.id }})">Regenerate Questions</button>
+            <button type="button" class="save-regen-btn" onclick="submitRegen({{ job.test.id }})">Save Questions</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+let currentPage = 1;
+const jobsPerPage = 10;
+let filteredJobs = [];
+
+function filterJobs() {
+    const statusFilter = document.getElementById('status-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    const locationFilter = document.getElementById('location-filter').value;
+    const searchFilter = document.getElementById('search-filter').value.toLowerCase();
+    
+    const allRows = document.querySelectorAll('.job-row');
+    filteredJobs = [];
+    
+    allRows.forEach(row => {
+        const status = row.dataset.status;
+        const type = row.dataset.type;
+        const location = row.dataset.location;
+        const title = row.querySelector('.job-title-cell').textContent.toLowerCase();
+        const company = row.querySelector('.company-cell').textContent.toLowerCase();
+        
+        let show = true;
+        
+        if (statusFilter && status !== statusFilter) show = false;
+        if (typeFilter && type !== typeFilter) show = false;
+        if (locationFilter && location !== locationFilter) show = false;
+        if (searchFilter && !title.includes(searchFilter) && !company.includes(searchFilter)) show = false;
+        
+        if (show) {
+            filteredJobs.push(row);
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    // Initialize filters on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        filterJobs();
+        updateSelectedCount();
+    }); 
+        updatePagination();
+}
+
+function updatePagination() {
+    const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
+    document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById('prev-btn').disabled = currentPage === 1;
+    document.getElementById('next-btn').disabled = currentPage === totalPages || totalPages === 0;
+}
+
+function changePage(direction) {
+    currentPage += direction;
+    if (currentPage < 1) currentPage = 1;
+    filterJobs();
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('select-all');
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        if (checkbox.closest('.job-row').style.display !== 'none') {
+            checkbox.checked = selectAll.checked;
+        }
+    });
+    
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
+    const count = checkedBoxes.length;
+    const countElement = document.getElementById('selected-count');
+    
+    if (count > 0) {
+        countElement.textContent = `${count} selected`;
+    } else {
+        countElement.textContent = '';
+    }
+}
+
+function executeBulkAction() {
+    const action = document.getElementById('bulk-action').value;
+    const selectedJobs = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+    
+    if (!action || selectedJobs.length === 0) {
+        alert('Please select an action and at least one job.');
+        return;
+    }
+    
+    if (confirm(`Are you sure you want to ${action} ${selectedJobs.length} job(s)?`)) {
+        // Make API call to perform bulk action
+        fetch('/admin/jobs/bulk', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: action,
+                job_ids: selectedJobs
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to perform bulk action');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Something went wrong');
+        });
+    }
+}
+
+function addNewJob() {
+    window.location.href = '/admin/jobs/new';
+}
+
+function editJob(jobId) {
+    window.location.href = `/admin/jobs/${jobId}/edit`;
+}
+
+function configureJob(){
+    window.location.href = '/admin_config';
+}
+
+function viewApplications(jobId) {
+    window.location.href = `/job/${jobId}/applications`;
+}
+
+function deleteJob(jobId) {
+    if (confirm('Are you sure you want to delete this job? This action cannot be undone.')) {
+        fetch(`/admin/jobs/${jobId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to delete job');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Something went wrong');
+        });
+    }
+}
+
+// Dialog functions
+// Track currently open job ID
+let currentJobId = null;
+
+function showJobDialog(jobId, dialogType = 'details') {
+    currentJobId = jobId;
+    const dialog = document.getElementById('job-dialog');
+    const dialogContent = document.getElementById('job-dialog-content');
+    
+    // Clear previous content
+    dialogContent.innerHTML = '';
+    
+    // Determine which template to use
+    const templateId = dialogType === 'details' 
+        ? `job-detail-${jobId}` 
+        : `test-detail-${jobId}`;
+    
+    const template = document.getElementById(templateId);
+    if (template) {
+        // Clone the template content (important for multiple uses)
+        dialogContent.appendChild(template.cloneNode(true));
+        dialog.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    } else {
+        console.error(`Template not found: ${templateId}`);
+    }
+}
+
+function closeJobDialog() {
+    document.getElementById('job-dialog').style.display = 'none';
+    currentJobId = null;
+    document.body.style.overflow = 'auto'; // Restore scrolling
+}
+
+// Modified regeneration function that only affects the current dialog
+function regenerateQn(test_id) {
+    if (!currentJobId) return;
+    // 2. Only target elements within THIS dialog
+    const dialogContent = document.getElementById('job-dialog-content');
+    const buttons = dialogContent.querySelectorAll('.regen-btn, .save-regen-btn');
+    
+    // Disable only these buttons
+    buttons.forEach(btn => btn.disabled = true);
+    
+    fetch(`/api/regenerate_test_questions/${test_id}`, {
+        method: "POST",
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // 3. Only update the questions container in THIS dialog
+            const questionsContainer = dialogContent.querySelector('.questions-container');
+            if (questionsContainer) {
+                questionsContainer.innerHTML = data.new_questions.questions.map(q => `
+                    <div id="question-${q.id}">
+                        <div class="question-title">${q.title}</div>
+                        <div><textarea>${q.question}</textarea></div>
+                    </div>
+                `).join('');
+            }
+        }
+    })
+    .finally(() => {
+        buttons.forEach(btn => btn.disabled = false);
+    });
+}
+
+function submitRegen(test_id) {
+    if (!currentJobId) return;
+    
+    const dialogContent = document.getElementById('job-dialog-content');
+    const questions = [];
+    
+    // Collect all questions from the current dialog
+    dialogContent.querySelectorAll('.questions-container > div[id^="question-"]').forEach(div => {
+        questions.push({
+            id: div.id.replace('question-', ''),
+            title: div.querySelector('.question-title').textContent.trim(),
+            question_text: div.querySelector('textarea').value.trim()
+        });
+    });
+    
+    fetch(`/api/save_questions/${test_id}`, {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ questions })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Questions saved successfully!');
+            closeJobDialog();
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+// function applyNow(jobId) {
+//     // Handle job application
+//     alert(`Applying for job ID: ${jobId}`);
+//     // You can redirect to application form or open another dialog
+//     // window.location.href = `/apply/${jobId}`;
+// }
+
+// function shareJob(jobId) {
+//     // Handle job sharing
+//     const shareUrl = `${window.location.origin}/job/${jobId}`;
+//     if (navigator.share) {
+//         navigator.share({
+//             title: 'Job Opportunity',
+//             url: shareUrl
+//         });
+//     } else {
+//         // Fallback: copy to clipboard
+//         navigator.clipboard.writeText(shareUrl).then(() => {
+//             alert('Job link copied to clipboard!');
+//         });
+//     }
+// }
+
+// function showJobOptions(jobId) {
+//     // Handle additional job options
+//     alert(`More options for job ID: ${jobId}`);
+// }
+
+// Close dialog when clicking outside
+document.getElementById('job-dialog').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeJobDialog();
+    }
+});
+
+// Close dialog with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeJobDialog();
+    }
+});
+
+// Initialize filters on page load
+document.addEventListener('DOMContentLoaded', function() {
+    filterJobs();
+    updateSelectedCount();
+});
+</script>
+{% endblock %}

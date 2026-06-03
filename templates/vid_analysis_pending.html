@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Processing Video{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .loading-container {
+        background-color: #1a2a3a;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .loading-card {
+        background-color: #2C3E50;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+    }
+
+    .loading-title {
+        color: #E0F7FA;
+        font-size: 2.2rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .loading-description {
+        color: #B3E5FC;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .progress-container {
+        margin: 30px 0;
+        position: relative;
+    }
+
+    .progress {
+        height: 12px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, #4FC3F7, #03A9F4);
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.5s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, 
+            rgba(255, 255, 255, 0) 0%, 
+            rgba(255, 255, 255, 0.3) 50%, 
+            rgba(255, 255, 255, 0) 100%);
+        animation: shimmer 1.5s infinite;
+    }
+
+    .progress-percentage {
+        color: #E0F7FA;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-top: 10px;
+    }
+
+    .loader-animation {
+        margin-bottom: 25px;
+    }
+
+    .loader-dots {
+        display: flex;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .loader-dot {
+        width: 12px;
+        height: 12px;
+        margin: 0 6px;
+        border-radius: 50%;
+        background-color: #4FC3F7;
+        animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .loader-dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .loader-dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .processing-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        padding: 0 10px;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        color: #B3E5FC;
+        font-size: 0.85rem;
+        opacity: 0.7;
+        transition: all 0.3s ease;
+    }
+
+    .step.active {
+        color: #E0F7FA;
+        opacity: 1;
+    }
+
+    .step-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .step.active .step-icon {
+        background-color: #03A9F4;
+    }
+
+    .cancel-btn {
+        margin-top: 30px;
+        background-color: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #B3E5FC;
+        padding: 8px 20px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .cancel-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(0.8);
+            opacity: 0.6;
+        }
+        50% {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    @media (max-width: 576px) {
+        .loading-card {
+            padding: 30px 20px;
+        }
+        
+        .loading-title {
+            font-size: 1.8rem;
+        }
+        
+        .processing-steps {
+            flex-wrap: wrap;
+        }
+        
+        .step {
+            margin-bottom: 15px;
+            flex: 0 0 33%;
+        }
+    }
+</style>
+
+<div class="loading-container">
+    <div class="loading-card">
+        <div class="loader-animation">
+            <i class="fas fa-cogs fa-3x" style="color: #4FC3F7;"></i>
+        </div>
+        
+        <h1 class="loading-title">Processing Your Video</h1>
+        <p class="loading-description">Please wait while our system analyzes your video content. This may take a few moments.</p>
+        
+        <div class="progress-container">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-percentage" id="progressText">0%</div>
+        </div>
+        
+        <div class="loader-dots">
+            <div class="loader-dot"></div>
+            <div class="loader-dot"></div>
+            <div class="loader-dot"></div>
+        </div>
+        
+        <div class="processing-steps">
+            <div class="step active" id="step1">
+                <div class="step-icon">
+                    <i class="fas fa-file-upload"></i>
+                </div>
+                <span>Uploading</span>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-icon">
+                    <i class="fas fa-film"></i>
+                </div>
+                <span>Processing</span>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <span>Analyzing</span>
+            </div>
+            <div class="step" id="step4">
+                <div class="step-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span>Finishing</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const steps = [
+            document.getElementById('step1'),
+            document.getElementById('step2'),
+            document.getElementById('step3'),
+            document.getElementById('step4')
+        ];
+        const cancelBtn = document.getElementById('cancelBtn');
+        
+        let progress = 0;
+        let currentStep = 0;
+        let checkCount = 0;
+        
+        // Simulate progress
+        function updateProgress() {
+            if (progress < 100) {
+                // Progress increments decrease as we get closer to 100%
+                const increment = Math.max(1, 15 - Math.floor(progress / 10));
+                progress = Math.min(progress + (Math.random() * increment), 99);
+                progressBar.style.width = progress + '%';
+                progressText.textContent = Math.round(progress) + '%';
+                
+                // Update active step based on progress
+                const newStep = Math.min(3, Math.floor(progress / 25));
+                if (newStep > currentStep) {
+                    steps[currentStep].classList.remove('active');
+                    steps[newStep].classList.add('active');
+                    currentStep = newStep;
+                }
+            }
+        }
+        
+        // Start simulating progress
+        const progressInterval = setInterval(updateProgress, 800);
+        
+        // Check status with backend
+        function checkStatus() {
+            checkCount++;
+            
+            fetch('/check_status')
+                .then(response => response.json())
+                .then(data => {
+                    console.log("DATA HERE:", data)
+                    if (data.status === "done") {
+                        // Complete the progress animation
+                        clearInterval(progressInterval);
+                        progress = 100;
+                        progressBar.style.width = '100%';
+                        progressText.textContent = '100%';
+                        
+                        // Update all steps to active
+                        steps.forEach(step => step.classList.add('active'));
+                        
+                        // Redirect after a short delay to show completion
+                        setTimeout(() => {
+                            window.location.href = "/technical_test";
+                        }, 500);
+                    } else {
+                        // Adjust retry interval based on how long we've been waiting
+                        const retryTime = checkCount < 5 ? 3000 : 
+                                         checkCount < 10 ? 5000 : 8000;
+                        setTimeout(checkStatus, retryTime);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking status:', error);
+                    setTimeout(checkStatus, 5000);
+                });
+        }
+        
+        // Start checking status after initial delay
+        setTimeout(checkStatus, 3000);
+        
+        // Cancel button functionality
+        cancelBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to cancel the video processing?')) {
+                // Here you could add an API call to cancel processing on the server
+                window.location.href = '/'; // Redirect to home or appropriate page
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Add Question - Proctored Test System{% endblock %}
+
+{% block head %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const questionTypeSelect = document.getElementById('question_type');
+        const multipleChoiceOptions = document.getElementById('multiple_choice_options');
+        
+        questionTypeSelect.addEventListener('change', function() {
+            const optionTextInputs = document.querySelectorAll('[name="option_text"]');
+            if (this.value === 'multiple_choice') {
+                multipleChoiceOptions.style.display = 'block';
+                optionTextInputs.forEach(input => input.setAttribute('required', 'required'));
+            } else {
+                multipleChoiceOptions.style.display = 'none';
+                optionTextInputs.forEach(input => input.removeAttribute('required'));
+            }
+        });
+        
+        // Add option button
+        document.getElementById('add_option').addEventListener('click', function() {
+            const optionsContainer = document.getElementById('options_container');
+            const optionCount = optionsContainer.children.length;
+            
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option-item';
+            
+            const radioInput = document.createElement('input');
+            radioInput.type = 'radio';
+            radioInput.name = 'correct_option';
+            radioInput.value = optionCount;
+            radioInput.id = `option_${optionCount}_correct`;
+            
+            const radioLabel = document.createElement('label');
+            radioLabel.setAttribute('for', `option_${optionCount}_correct`);
+            radioLabel.textContent = 'Correct';
+            
+            const textInput = document.createElement('input');
+            textInput.type = 'text';
+            textInput.name = 'option_text';
+            textInput.placeholder = `Option ${optionCount + 1}`;
+            textInput.required = true;
+            
+            optionDiv.appendChild(radioInput);
+            optionDiv.appendChild(radioLabel);
+            optionDiv.appendChild(textInput);
+            
+            optionsContainer.appendChild(optionDiv);
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Add Question to "{{ test.title }}"</h2>
+    
+    <form method="post">
+        <div class="form-group">
+            <label for="question_text">Question</label>
+            <textarea id="question_text" name="question_text" rows="4" required></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="question_type">Question Type</label>
+            <select id="question_type" name="question_type" required>
+                <option value="multiple_choice">Multiple Choice</option>
+                <option value="text">Text Answer</option>
+            </select>
+        </div>
+        
+        <div id="multiple_choice_options">
+            <div class="form-group">
+                <label>Options</label>
+                <div id="options_container">
+                    <div class="option-item">
+                        <input type="radio" name="correct_option" value="0" id="option_0_correct" checked>
+                        <label for="option_0_correct">Correct</label>
+                        <input type="text" name="option_text" placeholder="Option 1" required>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" name="correct_option" value="1" id="option_1_correct">
+                        <label for="option_1_correct">Correct</label>
+                        <input type="text" name="option_text" placeholder="Option 2" required>
+                    </div>
+                </div>
+                <button type="button" id="add_option" class="btn small">Add Option</button>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn primary">Add Question</button>
+    </form>
+</div>
+{% endblock %}

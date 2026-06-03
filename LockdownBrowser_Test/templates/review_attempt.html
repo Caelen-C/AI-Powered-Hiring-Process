@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Review Attempt - {{ attempt.test.title }}{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <h2>Review Attempt</h2>
+    
+    <div class="attempt-info">
+        <p><strong>Test:</strong> {{ attempt.test.title }}</p>
+        <p><strong>Student:</strong> {{ attempt.student.username }}</p>
+        <p><strong>Start Time:</strong> {{ attempt.start_time.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p><strong>End Time:</strong> {{ attempt.end_time.strftime('%Y-%m-%d %H:%M:%S') if attempt.end_time else 'In Progress' }}</p>
+        <p><strong>Status:</strong> {{ 'Completed' if attempt.is_completed else 'In Progress' }}</p>
+    </div>
+    
+    <div class="answers-section">
+        <h3>Answers</h3>
+        
+        {% for question in attempt.test.questions %}
+        <div class="question-review">
+            <p><strong>Question {{ loop.index }}:</strong> {{ question.question_text }}</p>
+            
+            {% set answer = attempt.answers|selectattr('question_id', 'equalto', question.id)|first %}
+            
+            {% if question.question_type == 'multiple_choice' %}
+                {% if answer %}
+                    {% set option = question.options|selectattr('id', 'equalto', answer.selected_option_id)|first %}
+                    <p><strong>Answer:</strong> {{ option.option_text }}</p>
+                    <p><strong>Status:</strong> {{ 'Correct' if option.is_correct else 'Incorrect' }}</p>
+                {% else %}
+                    <p><strong>Answer:</strong> Not answered</p>
+                {% endif %}
+            {% else %}
+                {% if answer %}
+                    <p><strong>Answer:</strong> {{ answer.text_answer }}</p>
+                {% else %}
+                    <p><strong>Answer:</strong> Not answered</p>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="proctoring-section">
+        <h3>Proctoring Events</h3>
+        
+        {% if events %}
+        <table class="events-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Event Type</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr class="event-row {{ 'suspicious' if event.event_type in ['tab_switch', 'fullscreen_exit', 'face_not_detected'] }}">
+                    <td>{{ event.timestamp.strftime('%H:%M:%S') }}</td>
+                    <td>{{ event.event_type|replace('_', ' ')|title }}</td>
+                    <td>{{ event.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No proctoring events recorded.</p>
+        {% endif %}
+        
+        <h3>Proctoring Snapshots</h3>
+        
+        {% if snapshots %}
+        <div class="snapshots-grid">
+            {% for snapshot in snapshots %}
+            <div class="snapshot-item">
+                <p>{{ snapshot.timestamp.strftime('%H:%M:%S') }}</p>
+                {% if snapshot.webcam_image %}
+                <div class="snapshot-image">
+                    <img src="{{ snapshot.webcam_image }}" alt="Webcam snapshot">
+                </div>
+                {% endif %}
+                {% if snapshot.screen_image %}
+                <div class="snapshot-image">
+                    <img src="{{ snapshot.screen_image }}" alt="Screen snapshot">
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No proctoring snapshots recorded.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

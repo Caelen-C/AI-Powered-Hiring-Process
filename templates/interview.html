@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+ 
+{% block title %}Interview{% endblock %}
+ 
+{% block head %}
+<style>
+    #prompt {
+        margin-bottom: 20px;
+        font-size: 1.2em;
+        color: #ffffff;
+        font-weight: bold;
+        background-color: rgba(255, 255, 255, 0.132);
+        padding: 15px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+ 
+    #videoElement {
+        width: 100%;
+        max-width: 600px;
+        border: 3px solid #22303e;
+        border-radius: 8px;
+        margin-top: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+ 
+    #timer {
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 15px;
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.132);
+        padding: 10px;
+        border-radius: 8px;
+    }
+ 
+    button {
+        background-color: #27AE60;
+        color: #fff;
+        font-size: 18px;
+        padding: 12px 20px;
+        margin: 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+        font-weight: bold
+    }
+ 
+    button:hover {
+        background-color: #82d4fb;
+        transform: scale(1.05);
+    }
+ 
+    button:disabled {
+        background-color: #e0e0e0;
+        cursor: not-allowed;
+    }
+ 
+    .hidden {
+        display: none;
+    }
+ 
+    #uploadForm {
+        margin-top: 30px;
+    }
+ 
+    .upload-button {
+        background-color: #ff7f50;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+ 
+    .upload-button:hover {
+        background-color: #ff6347;
+    }
+
+    .vid-container {
+        padding: 100px;
+    }
+
+    .below-vid {
+        justify-content: center;
+        flex-direction: row;
+    }
+
+    #interview_body {
+        margin-top: 100px;
+        justify-items: center;
+    }
+
+    #vid-container {
+        margin-top: 20px;
+        justify-items: center;
+    }
+
+    .progress-container {
+        width: 100%;
+        margin: 30px auto;
+        position: relative;        
+    }
+    
+    /* Full width background bar */
+    .progress-background {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background-color: #e0e0e0;
+        z-index: 1;
+    }
+    
+    /* Progress bar that stops at active step */
+    .progress-bar {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        height: 4px;
+        background-color: #4CAF50;
+        z-index: 2;
+        width: 66%; /* This will be set dynamically based on active step */
+    }
+    
+    /* Container for steps (80% width, centered) */
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        width: 80%;
+        margin: 0 auto;
+        z-index: 3;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #666;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .step.active .step-number {
+        background-color: #4CAF50;
+        color: white;
+    }
+    
+    .step.completed .step-number {
+        background-color: #327c3c;
+        color: rgb(69, 69, 69);
+    }
+    
+    .step-label {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .step.active .step-label {
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-label {
+        color: #327c3c;
+    }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<div id="interview_body">
+    <div class="progress-container">
+        <!-- Full width background bar -->
+        <div class="progress-background"></div>
+        
+        <!-- Progress bar that stops at active step -->
+        <div class="progress-bar" style="width: 50%;"></div> <!-- 2/3 width for step 3 -->
+        
+        <!-- Steps container (80% width, centered) -->
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-number">1</div>
+                <div class="step-label">Upload Resume</div>
+            </div>
+            
+            <div class="step active">
+                <div class="step-number">2</div>
+                <div class="step-label">Interview</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-label">Technical Test</div>
+            </div>
+        </div>
+    </div>
+<body id="video-body">
+    <div id="vid-container">
+        <div id="prompt">
+            <p id="interviewPrompt">{{ question }}</p>
+        </div>
+        
+        <div>
+            <video id="videoElement" autoplay muted></video>
+            <div id="face-warning" style="color: red; font-weight: bold; margin-top: 10px; display: none;">
+                ⚠️ Multiple faces detected. Please ensure only one face is visible.
+            </div>
+        </div>
+
+        <div id="below-vid">
+            <span id="timer">Prepare time: 30</span>
+            <button id="startRecordingBtn">Start Recording</button>
+            <button id="stopRecordingBtn" class="hidden" style="background-color: red;">Stop Recording</button>
+        </div>
+
+        <form id="uploadForm" enctype="multipart/form-data" class="hidden">
+            <input type="file" name="video" id="videoInput" style="display: none;">
+            <button type="submit" class="upload-button">Upload Video</button>
+        </form>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script>
+
+        let timer = 30; // Set prepare time (in seconds)
+        let timerInterval;
+        let videoElement = document.getElementById('videoElement');
+        let startRecordingBtn = document.getElementById('startRecordingBtn');
+        let stopRecordingBtn = document.getElementById('stopRecordingBtn');
+        let timerDisplay = document.getElementById('timer');
+        let mediaRecorder;
+        let recordedChunks = [];
+        let stream;
+
+        startRecordingBtn.addEventListener('click', startRecording);
+
+        // Start video preview
+        async function startVideo() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                videoElement.srcObject = stream;
+            } catch (err) {
+                console.error('Error accessing camera: ', err);
+            }
+        }
+
+        // Start recording when the timer ends
+        function startRecording() {
+            timerDisplay.classList.add('hidden');
+            mediaRecorder = new MediaRecorder(stream);
+            recordedChunks = [];
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                let file = new File([blob], "interview.webm", { type: "video/webm" });
+
+                let formData = new FormData();
+                formData.append("video", file);
+
+                console.log("Uploading video...");
+
+                // Send video to Flask
+                fetch('/upload_video', {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        return response.json();
+                    }
+                })
+                .then(data => {
+                    if (data) {
+                        console.log("Server Response:", data);
+                    }
+                })
+                .catch(error => console.error("Upload Error:", error));
+            };
+
+            mediaRecorder.start();
+            startRecordingBtn.classList.add('hidden');
+            stopRecordingBtn.classList.remove('hidden');
+        }
+
+        // Stop recording manually
+        function stopRecording() {
+            mediaRecorder.stop();
+            stopRecordingBtn.classList.add('hidden');
+        }
+
+        // Timer countdown
+        function countdownTimer() {
+            if (timer > 0) {
+                timerDisplay.innerText = `Prepare time: ${timer}`;
+                timer--;
+            } else {
+                timerDisplay.classList.add('hidden');
+                startRecording();
+            }
+        }
+
+
+
+        // Start countdown when page loads
+        window.onload = function() {
+             startVideo().then(() => {
+                camera.start();  // <-- Start MediaPipe detection
+            });
+            timerInterval = setInterval(countdownTimer, 1000);
+        };
+
+        // Stop recording when the user clicks the "Stop Recording" button
+        stopRecordingBtn.addEventListener('click', stopRecording);
+
+        // Real-time multiple face detection
+        const faceDetection = new FaceDetection({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+        });
+
+        faceDetection.setOptions({
+            model: 'short',
+            minDetectionConfidence: 0.5
+        });
+
+        faceDetection.onResults((results) => {
+            const faceCount = results.detections.length;
+            const faceWarning = document.getElementById('face-warning');
+
+            if (faceCount > 1) {
+                faceWarning.innerText = "⚠️ Multiple faces detected. Please ensure only one face is visible.";
+                faceWarning.style.display = 'block';
+            } else {
+                faceWarning.style.display = 'none';
+            }
+        });
+
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await faceDetection.send({ image: videoElement });
+            },
+            width: 640,
+            height: 480
+        });
+</script>
+</body>
+</div>
+{% endblock %}

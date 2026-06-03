@@ -1,0 +1,1211 @@
+{% extends "base.html" %}
+
+{% block title %}Technical Assessment{% endblock %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='js/proctoring.js') }}"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body {
+        overflow: hidden; /* Prevent scrolling during test */
+        background-color: #2C3E50;
+        color: #ECF0F1;
+        font-family: 'Segoe UI', 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Fullscreen Prompt Styles */
+    .fullscreen-prompt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        text-align: center;
+        background-color: #2C3E50;
+        color: #ECF0F1;
+        padding: 20px;
+    }
+
+    .fullscreen-prompt h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .fullscreen-prompt p {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        opacity: 0.9;
+    }
+
+    .fullscreen-prompt button {
+        background: linear-gradient(45deg, #3498DB, #2980B9);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 1.1rem;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        margin-top: 20px;
+    }
+
+    .fullscreen-prompt button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+
+    /* Proctoring Info Panel */
+    .proctoring-info {
+        position: fixed;
+        top: 175px;
+        right: 30px;
+        background-color: rgba(231, 76, 60, 0.2);
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        z-index: 1000;
+    }
+
+    .webcam-feed {
+        width: 160px;
+        height: 120px;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+        background-color: #34495E;
+        border-radius: 4px;
+    }
+
+    /* Test Container Styles */
+    .page-container {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: 2C3E50;
+    }
+
+    .progress-container2 {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar2 {
+        height: 100%;
+        background: linear-gradient(90deg, #3498DB, #2ECC71);
+        width: 60%;
+        transition: width 0.3s ease;
+    }
+
+    .test-container {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .test-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .test-header h1 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #ECF0F1;
+    }
+
+    .test-header p {
+        font-size: 1.1rem;
+        opacity: 0.8;
+        margin-bottom: 0;
+    }
+
+    .test-info-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+
+    .info-item i {
+        color: #3498DB;
+    }
+
+    #timer {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #E74C3C;
+        font-family: 'Courier New', monospace;
+    }
+
+    .progress-container {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #3498DB, #2ECC71);
+        width: 0%;
+        transition: width 0.5s ease;
+        border-radius: 4px;
+    }
+
+    .nav-tabs {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 30px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .nav-tab {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        min-width: 120px;
+        text-align: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .nav-tab:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+        background: linear-gradient(45deg, #3498DB, #2980B9);
+        border-color: #3498DB;
+        color: white;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .nav-tab.completed {
+        border-color: #2ECC71;
+        background: rgba(46, 204, 113, 0.2);
+    }
+
+    .nav-tab.completed::after {
+        content: '✓';
+        margin-left: 8px;
+        color: #2ECC71;
+        font-weight: bold;
+    }
+
+    .question-number {
+        display: block;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+
+    .question-panels {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .question-panel {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .question-panel.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #3498DB;
+    }
+
+    .question-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        opacity: 0.9;
+    }
+
+    .question-hint {
+        background: rgba(241, 196, 15, 0.1);
+        border-left: 3px solid #F1C40F;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 0 8px 8px 0;
+        font-style: italic;
+    }
+
+    .question-hint i {
+        color: #F1C40F;
+        margin-right: 8px;
+    }
+
+    .answer-container {
+        margin-bottom: 30px;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 150px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 15px;
+        color: #ECF0F1;
+        font-size: 1rem;
+        line-height: 1.5;
+        resize: vertical;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: #3498DB;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    textarea::placeholder {
+        color: rgba(236, 240, 241, 0.5);
+    }
+
+    .text-guidelines {
+        margin-top: 8px;
+        text-align: right;
+    }
+
+    .char-count {
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .nav-button {
+        background: linear-gradient(45deg, #34495E, #2C3E50);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nav-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(52, 73, 94, 0.3);
+    }
+
+    .nav-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .submit-container {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .submit-button {
+        background: linear-gradient(45deg, #2ECC71, #27AE60);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .submit-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+    }
+
+    .submit-button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .submit-button.loading .loading-spinner {
+        display: inline-block;
+        animation: spin 1s linear infinite;
+    }
+
+    .loading-spinner {
+        display: none;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .submit-hint {
+        display: block;
+        font-size: 0.9rem;
+        margin-top: 10px;
+        opacity: 0.8;
+    }
+
+    .save-indicator {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(46, 204, 113, 0.9);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        transform: translateY(100px);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+    .save-indicator.active {
+        transform: translateY(0);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .test-container {
+            padding: 15px;
+        }
+
+        .test-header h1 {
+            font-size: 2rem;
+        }
+
+        .nav-tabs {
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            min-width: 100px;
+            font-size: 0.9rem;
+        }
+
+        .question-panels {
+            padding: 20px;
+        }
+
+        .navigation-buttons {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    .main-progress-container {
+        width: 100%;
+        margin: 30px auto;
+        position: relative;        
+    }
+    
+    /* Full width background bar */
+    .main-progress-background {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background-color: #e0e0e0;
+        z-index: 1;
+    }
+    
+    /* Progress bar that stops at active step */
+    .main-progress-bar {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        height: 4px;
+        background-color: #4CAF50;
+        z-index: 2;
+        width: 66%; /* This will be set dynamically based on active step */
+    }
+    
+    /* Container for steps (80% width, centered) */
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        width: 80%;
+        margin: 0 auto;
+        z-index: 3;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #666;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .step.active .step-number {
+        background-color: #4CAF50;
+        color: white;
+    }
+    
+    .step.completed .step-number {
+        background-color: #327c3c;
+        color: rgb(69, 69, 69);
+    }
+    
+    .step-label {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .step.active .step-label {
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-label {
+        color: #327c3c;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-progress-container">
+    <!-- Full width background bar -->
+    <div class="main-progress-background"></div>
+    
+    <!-- Progress bar that stops at active step -->
+    <div class="main-progress-bar" style="width: 88%;"></div> <!-- 2/3 width for step 3 -->
+    
+    <!-- Steps container (80% width, centered) -->
+    <div class="progress-steps">
+        <div class="step completed">
+            <div class="step-number">1</div>
+            <div class="step-label">Upload Resume</div>
+        </div>
+        
+        <div class="step completed">
+            <div class="step-number">2</div>
+            <div class="step-label">Interview</div>
+        </div>
+        
+        <div class="step active">
+            <div class="step-number">3</div>
+            <div class="step-label">Technical Test</div>
+        </div>
+    </div>
+</div>
+
+<!-- Fullscreen Prompts -->
+<div id="fullscreenPrompt" class="fullscreen-prompt">
+    <div>
+        <h2>Enter Full Screen Mode</h2>
+        <p>Full screen mode is required for this proctored technical assessment.</p>
+        <p>To begin the test, please click the button below to enter full screen mode.</p>
+        <p><strong>Note:</strong> Your webcam and screen activity will be monitored during this assessment.</p>
+        <button id="enterFullscreenButton">
+            <i class="fas fa-expand"></i> Go Full Screen
+        </button>
+    </div>
+</div>
+
+<div id="fullscreenPrompt2" class="fullscreen-prompt" style="display: none;">
+    <div>
+        <h2>⚠️ Warning: Full screen mode exited</h2>
+        <p>Please click the button below to re-enter full screen mode.</p>
+        <p><strong>Important:</strong> If you exit full screen mode again, the test will be automatically terminated.</p>
+        <button id="enterFullscreenButton2">
+            <i class="fas fa-expand"></i> Go Full Screen
+        </button>
+    </div>
+</div>
+
+<!-- Main Test Content -->
+<div id="testContent" class="page-container" style="display: none;">
+    <!-- Proctoring Info Panel -->
+    <div class="proctoring-info">
+        <p><i class="fas fa-video"></i> Proctoring Active</p>
+        <div id="webcam-feed" class="webcam-feed"></div>
+        <small>Monitoring: Screen & Camera</small>
+    </div>
+    
+    <div class="test-container">
+        <div class="test-header">
+            <h1>Technical Assessment</h1>
+            <p>Demonstrate your knowledge by answering all questions completely and accurately.</p>
+        </div>
+        
+        <div class="test-info-bar">
+            <div class="info-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span id="completion-status">0/{{ questions|length }} completed</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <span class="timer" id="timer">00:00:00</span>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="test-content">
+            <div class="nav-tabs" id="question-tabs">
+                {% for question in questions %}
+                <div class="nav-tab {% if loop.first %}active{% endif %}" data-question="{{ question.id }}">
+                    <span class="question-number">{{ loop.index }}</span>
+                    <span>{{ question.title|truncate(15) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <form method="POST" id="test-form" action="{{ url_for('technical_test') }}">
+                <div class="question-panels">
+                    {% for question in questions %}
+                        <div class="question-panel {% if loop.first %}active{% endif %}" data-question="{{ question.id }}">
+                            <div class="question-title">{{ question.title }}</div>
+                            <div class="question-text">{{ question.question_text }}</div>
+
+                            {% if question.hint %}
+                            <div class="question-hint">
+                                <i class="fas fa-lightbulb"></i> {{ question.hint }}
+                            </div>
+                            {% endif %}
+
+                            <div class="answer-container">
+                                <textarea
+                                    name="answer_{{ question.id }}"
+                                    id="answer_{{ question.id }}"
+                                    placeholder="Type your answer here..."
+                                    required
+                                    data-question-id="{{ question.id }}"
+                                ></textarea>
+                                <div class="text-guidelines">
+                                    <span class="char-count" id="char-count-{{ question.id }}">0 characters</span>
+                                </div>
+                            </div>
+
+                            <div class="navigation-buttons">
+                                <button type="button" class="nav-button prev-button" {% if loop.first %}style="visibility:hidden"{% endif %}>
+                                    <i class="fas fa-arrow-left"></i> Previous
+                                </button>
+
+                                {% if loop.last %}
+                                    <button type="button" class="nav-button next-button" id="review-button">
+                                        Review Answers <i class="fas fa-check-circle"></i>
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="nav-button next-button">
+                                        Next <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <!-- Review Panel -->
+                    <div class="question-panel" id="review-panel" data-question="review">
+                        <div class="question-title">Review Your Answers</div>
+                        <div class="question-text">
+                            Please review all your answers before submitting. You can go back to any question by clicking its tab above.
+                        </div>
+
+                        <div id="review-summary">
+                            <!-- Will be filled by JavaScript -->
+                        </div>
+
+                        <div class="submit-container">
+                            <button type="submit" class="submit-button" id="submit-button" disabled>
+                                <div class="loading-spinner"></div>
+                                <i class="fas fa-paper-plane submit-icon"></i>
+                                <span class="submit-text">Submit Assessment</span>
+                            </button>
+                            <div class="submit-hint">All questions must be answered before submission</div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="save-indicator">
+        <i class="fas fa-check-circle"></i> Progress saved
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Proctoring variables
+        const attemptId = {{ attempt }};
+        const remainingSeconds = {{ remaining_seconds | default(0) }};
+        let fullscreenExitCount = 0;
+        let isManualSubmit = false;
+        let timerInterval;
+
+        // Assessment variables
+        const questions = [
+            {% for question in questions %}
+                {
+                    id: {{ question.id }},
+                    title: "{{ question.title }}",
+                    question_text: "{{ question.question_text }}",
+                    isAnswered: false
+                },
+            {% endfor %}
+        ];
+        const totalQuestions = questions.length;
+        let currentTab = questions.length > 0 ? questions[0].id : null;
+        let answeredQuestions = 0;
+        let saveTimeout;
+        let startTime = new Date();
+        let isSubmitting = false;
+
+        // DOM Elements
+        const fullscreenPrompt = document.getElementById('fullscreenPrompt');
+        const fullscreenPrompt2 = document.getElementById('fullscreenPrompt2');
+        const testContent = document.getElementById('testContent');
+        const enterFullscreenButton = document.getElementById('enterFullscreenButton');
+        const enterFullscreenButton2 = document.getElementById('enterFullscreenButton2');
+        
+        const tabs = document.querySelectorAll('.nav-tab');
+        const panels = document.querySelectorAll('.question-panel');
+        const nextButtons = document.querySelectorAll('.next-button');
+        const prevButtons = document.querySelectorAll('.prev-button');
+        const textareas = document.querySelectorAll('textarea');
+        const submitButton = document.getElementById('submit-button');
+        const progressBar = document.getElementById('progress-bar');
+        const completionStatus = document.getElementById('completion-status');
+        const saveIndicator = document.getElementById('save-indicator');
+        const timerElement = document.getElementById('timer');
+        const reviewButton = document.getElementById('review-button');
+        const reviewPanel = document.getElementById('review-panel');
+        const reviewSummary = document.getElementById('review-summary');
+
+        // Fullscreen Functions
+        function requestFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                return elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                return elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                return elem.msRequestFullscreen();
+            } else {
+                return Promise.reject(new Error('Fullscreen API is not supported'));
+            }
+        }
+
+        function startTest(attemptId, remainingSeconds) {
+            // Initialize proctoring
+            if (typeof initProctoring === 'function') {
+                initProctoring(attemptId);
+            }
+            
+            // Timer functionality (if remainingSeconds is provided)
+            if (remainingSeconds > 0) {
+                let timeLeft = remainingSeconds;
+                
+                function updateTestTimer() {
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        document.getElementById('test-form').submit();
+                    }
+                    
+                    timeLeft--;
+                }
+                
+                updateTestTimer();
+                timerInterval = setInterval(updateTestTimer, 1000);
+            }
+            
+            // Initialize assessment functionality
+            loadSavedProgress();
+            updateProgress();
+            
+            // Start elapsed time timer
+            setInterval(updateElapsedTimer, 1000);
+        }
+
+        // Assessment Functions
+        function switchTab(questionId) {
+            panels.forEach(panel => panel.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const selectedPanel = document.querySelector(`.question-panel[data-question="${questionId}"]`);
+            const selectedTab = document.querySelector(`.nav-tab[data-question="${questionId}"]`);
+
+            if (selectedPanel) selectedPanel.classList.add('active');
+            if (selectedTab) selectedTab.classList.add('active');
+
+            currentTab = questionId;
+            updateSubmitButton();
+        }
+
+        function updateProgress() {
+            answeredQuestions = questions.filter(q => q.isAnswered).length;
+            const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+            
+            progressBar.style.width = `${progressPercentage}%`;
+            completionStatus.textContent = `${answeredQuestions}/${totalQuestions} completed`;
+
+            updateSubmitButton();
+
+            questions.forEach(question => {
+                const tab = document.querySelector(`.nav-tab[data-question="${question.id}"]`);
+                if (tab) {
+                    if (question.isAnswered) {
+                        tab.classList.add('completed');
+                    } else {
+                        tab.classList.remove('completed');
+                    }
+                }
+            });
+        }
+
+        function updateCharCount(textarea) {
+            const questionId = textarea.getAttribute('data-question-id');
+            const charCountElement = document.getElementById(`char-count-${questionId}`);
+            const charCount = textarea.value.length;
+
+            if (charCountElement) {
+                charCountElement.textContent = `${charCount} character${charCount !== 1 ? 's' : ''}`;
+            }
+        }
+
+        function saveProgress() {
+            const answers = {};
+            textareas.forEach(textarea => {
+                const questionId = textarea.getAttribute('data-question-id');
+                answers[questionId] = textarea.value;
+            });
+
+            questions.forEach(question => {
+                const answer = answers[question.id];
+                question.isAnswered = answer && answer.trim().length > 0;
+            });
+
+            // Note: Using in-memory storage instead of localStorage for Claude environment
+            window.savedAnswers = answers;
+
+            saveIndicator.classList.add('active');
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveIndicator.classList.remove('active');
+            }, 2000);
+
+            updateProgress();
+        }
+
+        function loadSavedProgress() {
+            if (window.savedAnswers) {
+                const answers = window.savedAnswers;
+
+                textareas.forEach(textarea => {
+                    const questionId = textarea.getAttribute('data-question-id');
+                    if (answers[questionId]) {
+                        textarea.value = answers[questionId];
+                        updateCharCount(textarea);
+                    }
+                });
+
+                questions.forEach(question => {
+                    const answer = answers[question.id];
+                    question.isAnswered = answer && answer.trim().length > 0;
+                });
+
+                updateProgress();
+            }
+        }
+
+        function updateSubmitButton() {
+            if (isSubmitting) return;
+
+            const allAnswered = questions.every(q => q.isAnswered);
+            submitButton.disabled = !allAnswered;
+            
+            if (allAnswered) {
+                submitButton.style.opacity = '1';
+                document.querySelector('.submit-hint').textContent = 'You have answered all questions!';
+            } else {
+                submitButton.style.opacity = '0.7';
+                document.querySelector('.submit-hint').textContent = 'All questions must be answered before submission';
+            }
+        }
+
+        function setSubmitButtonLoading(loading) {
+            isSubmitting = loading;
+            const submitText = submitButton.querySelector('.submit-text');
+            const submitHint = document.querySelector('.submit-hint');
+
+            if (loading) {
+                submitButton.classList.add('loading');
+                submitButton.disabled = true;
+                submitText.textContent = 'Submitting...';
+                submitHint.textContent = 'Please wait while we process your submission';
+                submitHint.style.color = '#3498DB';
+            } else {
+                submitButton.classList.remove('loading');
+                submitText.textContent = 'Submit Assessment';
+                submitHint.style.color = '#BDC3C7';
+                updateSubmitButton();
+            }
+        }
+
+        function updateElapsedTimer() {
+            if (remainingSeconds > 0) return; // Don't show elapsed time if there's a countdown timer
+            
+            const now = new Date();
+            const diff = Math.floor((now - startTime) / 1000);
+
+            const hours = Math.floor(diff / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+
+            timerElement.textContent =
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateReviewPanel() {
+            let html = '<div style="margin-bottom: 20px;">';
+
+            const answeredCount = questions.filter(q => q.isAnswered).length;
+            const allAnswered = answeredCount === totalQuestions;
+
+            if (allAnswered) {
+                html += `<div style="background: rgba(39, 174, 96, 0.1); border-left: 3px solid #27AE60; padding: 12px; margin-bottom: 20px; border-radius: 0 8px 8px 0;">
+                    <i class="fas fa-check-circle" style="color: #27AE60;"></i>
+                    <strong style="color: #ECF0F1;">All questions answered!</strong> You're ready to submit your assessment.
+                </div>`;
+            } else {
+                html += `<div style="background: rgba(231, 76, 60, 0.1); border-left: 3px solid #E74C3C; padding: 12px; margin-bottom: 20px; border-radius: 0 8px 8px 0;">
+                    <i class="fas fa-exclamation-triangle" style="color: #E74C3C;"></i>
+                    <strong style="color: #ECF0F1;">Some questions are not answered.</strong> Please complete all questions before submitting.
+                </div>`;
+            }
+
+            html += `<h3 style="font-size: 18px; margin: 20px 0 15px;">Question Summary</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">`;
+
+            questions.forEach((question, index) => {
+                const isAnswered = question.isAnswered;
+                const backgroundColor = isAnswered ? 'rgba(39, 174, 96, 0.2)' : 'rgba(231, 76, 60, 0.2)';
+                const borderColor = isAnswered ? '#27AE60' : '#E74C3C';
+                const statusIcon = isAnswered ? 'check-circle' : 'times-circle';
+                const statusColor = isAnswered ? '#27AE60' : '#E74C3C';
+
+                html += `<div style="background: ${backgroundColor}; border: 1px solid ${borderColor}; border-radius: 8px; padding: 10px; text-align: center; cursor: pointer;"
+                            onclick="document.querySelector('.nav-tab[data-question=\\'${question.id}\\']').click()">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Question ${index + 1}</div>
+                        <i class="fas fa-${statusIcon}" style="color: ${statusColor}; font-size: 20px;"></i>
+                    </div>`;
+            });
+
+            html += '</div></div>';
+            reviewSummary.innerHTML = html;
+        }
+
+        // Event Listeners
+        
+        // Fullscreen buttons
+        enterFullscreenButton.addEventListener('click', function() {
+            console.log("BUTTON HAS BEEN CLICKED WTF BRO")
+            requestFullscreen().then(() => {
+                fullscreenPrompt.style.display = 'none';
+                testContent.style.display = 'block';
+                startTest(attemptId, remainingSeconds);
+            }).catch(err => {
+                console.error('Failed to enter full screen mode:', err);
+                alert('Unable to enter fullscreen mode. Please try again or use a different browser.');
+            });
+        });
+
+        enterFullscreenButton2.addEventListener('click', function() {
+            requestFullscreen().then(() => {
+                fullscreenPrompt2.style.display = 'none';
+                testContent.style.display = 'block';
+            }).catch(err => {
+                console.error('Failed to enter full screen mode:', err);
+                alert('Unable to enter fullscreen mode. Please try again or use a different browser.');
+            });
+        });
+
+        // Tab navigation
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const questionId = this.getAttribute('data-question');
+                switchTab(questionId);
+            });
+        });
+
+        // Next/Previous buttons
+        nextButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const currentPanel = this.closest('.question-panel');
+                const currentQuestionId = currentPanel.getAttribute('data-question');
+
+                if (currentQuestionId === 'review') return;
+
+                const currentIndex = questions.findIndex(q => q.id.toString() === currentQuestionId);
+
+                if (currentIndex < totalQuestions - 1) {
+                    switchTab(questions[currentIndex + 1].id);
+                } else if (this.id === 'review-button') {
+                    updateReviewPanel();
+                    switchTab('review');
+                }
+            });
+        });
+
+        prevButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const currentPanel = this.closest('.question-panel');
+                const currentQuestionId = currentPanel.getAttribute('data-question');
+
+                if (currentQuestionId === 'review') {
+                    switchTab(questions[totalQuestions - 1].id);
+                    return;
+                }
+
+                const currentIndex = questions.findIndex(q => q.id.toString() === currentQuestionId);
+
+                if (currentIndex > 0) {
+                    switchTab(questions[currentIndex - 1].id);
+                }
+            });
+        });
+
+        // Textarea input handling
+        textareas.forEach(textarea => {
+            updateCharCount(textarea);
+
+            textarea.addEventListener('input', function() {
+                updateCharCount(this);
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(saveProgress, 1000);
+            });
+        });
+
+        // Form submission
+        document.getElementById('test-form').addEventListener('submit', function(e) {
+            const allAnswered = questions.every(q => q.isAnswered);
+
+            if (!allAnswered) {
+                e.preventDefault();
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+
+            if (isSubmitting) {
+                e.preventDefault();
+                return;
+            }
+
+            isManualSubmit = true;
+            setSubmitButtonLoading(true);
+
+            // Clear saved data on successful submission
+            if (window.savedAnswers) {
+                delete window.savedAnswers;
+            }
+        });
+
+        // Proctoring Event Listeners
+        
+        // Disable right-click
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            if (typeof logProctoringEvent === 'function') {
+                logProctoringEvent(attemptId, 'right_click_attempt', 'User attempted to right-click');
+            }
+        });
+
+        // Monitor tab/window switching
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'tab_switch', 'User switched tabs or minimized window');
+                }
+            }
+        });
+
+        // Monitor fullscreen exit
+        document.addEventListener('fullscreenchange', function() {
+            if (!document.fullscreenElement && testContent.style.display !== 'none') {
+                fullscreenExitCount++;
+                
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'fullscreen_exit', `User exited fullscreen mode ${fullscreenExitCount} time(s)`);
+                }
+
+                if (fullscreenExitCount === 1) {
+                    alert('Please re-enter full screen mode to continue the test.');
+                    fullscreenPrompt2.style.display = 'block';
+                    testContent.style.display = 'none';
+                } else if (fullscreenExitCount >= 2) {
+                    alert('Test terminated due to multiple fullscreen exits.');
+                    if (timerInterval) clearInterval(timerInterval);
+                    document.getElementById('test-form').submit();
+                }
+            }
+        });
+
+        // Prevent keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Prevent common shortcuts
+            if ((e.ctrlKey || e.metaKey) && 
+                (e.key === 'c' || e.key === 'v' || e.key === 'a' || 
+                 e.key === 'x' || e.key === 'p' || e.key === 's')) {
+                e.preventDefault();
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', `User attempted keyboard shortcut: Ctrl+${e.key}`);
+                }
+            }
+
+            // Prevent Alt+Tab
+            if (e.altKey && e.key === 'Tab') {
+                e.preventDefault();
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', 'User attempted Alt+Tab');
+                }
+            }
+
+            // Prevent F12 (dev tools)
+            if (e.key === 'F12') {
+                e.preventDefault();
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', 'User attempted to open dev tools with F12');
+                }
+            }
+
+            // Prevent other function keys that might open dev tools
+            if (e.key.startsWith('F') && ['F11', 'F12'].includes(e.key)) {
+                e.preventDefault();
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', `User attempted ${e.key}`);
+                }
+            }
+        });
+
+        // Confirm before leaving the page
+        window.addEventListener('beforeunload', function(e) {
+            if (!isManualSubmit && testContent.style.display !== 'none') {
+                const confirmationMessage = 'Are you sure you want to leave the test? Your progress might not be saved.';
+                e.returnValue = confirmationMessage;
+                return confirmationMessage;
+            }
+        });
+
+        // Prevent text selection in proctored areas
+        document.addEventListener('selectstart', function(e) {
+            // Allow text selection in textareas
+            if (e.target.tagName.toLowerCase() === 'textarea') {
+                return true;
+            }
+            
+            // Prevent selection in other areas during test
+            if (testContent.style.display !== 'none') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Prevent drag and drop
+        document.addEventListener('dragstart', function(e) {
+            if (testContent.style.display !== 'none') {
+                e.preventDefault();
+                if (typeof logProctoringEvent === 'function') {
+                    logProctoringEvent(attemptId, 'drag_attempt', 'User attempted to drag content');
+                }
+            }
+        });
+
+        // Monitor print attempts
+        window.addEventListener('beforeprint', function(e) {
+            e.preventDefault();
+            if (typeof logProctoringEvent === 'function') {
+                logProctoringEvent(attemptId, 'print_attempt', 'User attempted to print');
+            }
+            alert('Printing is not allowed during the assessment.');
+        });
+
+        // Initialize - Show fullscreen prompt
+        fullscreenPrompt.style.display = 'block';
+        testContent.style.display = 'none';
+    });
+</script>
+{% endblock %}

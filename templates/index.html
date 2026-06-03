@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block title %}Submit CV{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .cv-upload-body {
+        background-color: #2C3E50;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px 0;
+        flex-direction: column;
+    }
+
+    .upload-container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        max-width: 500px;
+        width: 100%;
+        margin-bottom: 40px;
+    }
+
+    .upload-header {
+        margin-bottom: 25px;
+    }
+
+    .upload-header h2 {
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .upload-header p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.95rem;
+    }
+
+    .file-upload-wrapper {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .file-upload-input {
+        border: 2px dashed rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 35px 20px;
+        text-align: center;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+    }
+
+    .file-upload-input:hover {
+        border-color: #27AE60;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .file-upload-input i {
+        font-size: 2rem;
+        margin-bottom: 15px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .file-upload-input p {
+        margin-bottom: 5px;
+    }
+
+    .file-upload-input .file-hint {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    #cv-file {
+        position: absolute;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-name {
+        margin-top: 10px;
+        padding: 8px;
+        background: rgba(39, 174, 96, 0.1);
+        border-radius: 5px;
+        border-left: 3px solid #27AE60;
+        text-align: left;
+        display: none;
+    }
+
+    .submit-btn {
+        margin-top: 20px;
+        width: 100%;
+        background: #27AE60;
+        border: none;
+        padding: 12px;
+        color: white;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 500;
+        transition: 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .submit-btn:hover {
+        background: #219150;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .submit-btn i {
+        margin-left: 8px;
+    }
+
+    /* Loading state */
+    .submit-btn.loading {
+        background: #219150;
+        pointer-events: none;
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+        margin-left: 10px;
+        display: none;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 576px) {
+        .upload-container {
+            padding: 20px;
+        }
+    }
+
+    .progress-container {
+        width: 100%;
+        margin: 30px auto;
+        position: relative;
+        margin-bottom: 140px;
+        
+    }
+    
+    /* Full width background bar */
+    .progress-background {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background-color: #e0e0e0;
+        z-index: 1;
+    }
+    
+    /* Progress bar that stops at active step */
+    .progress-bar {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        height: 4px;
+        background-color: #4CAF50;
+        z-index: 2;
+        width: 66%; /* This will be set dynamically based on active step */
+    }
+    
+    /* Container for steps (80% width, centered) */
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        width: 80%;
+        margin: 0 auto;
+        z-index: 3;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #666;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .step.active .step-number {
+        background-color: #4CAF50;
+        color: white;
+    }
+    
+    .step.completed .step-number {
+        background-color: #4CAF50;
+        color: white;
+    }
+    
+    .step-label {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .step.active .step-label {
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-label {
+        color: #4CAF50;
+    }
+</style>
+
+<div class="cv-upload-body">
+    <div class="progress-container">
+        <!-- Full width background bar -->
+        <div class="progress-background"></div>
+        
+        <!-- Progress bar that stops at active step -->
+        <div class="progress-bar" style="width: 12%;"></div> <!-- 2/3 width for step 3 -->
+        
+        <!-- Steps container (80% width, centered) -->
+        <div class="progress-steps">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <div class="step-label">Upload Resume</div>
+            </div>
+            
+            <div class="step ">
+                <div class="step-number">2</div>
+                <div class="step-label">Interview</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-label">Technical Test</div>
+            </div>
+        </div>
+    </div>
+    <div class="upload-container">
+        <div class="upload-header">
+            <h2>Upload Your Resume</h2>
+            <p>Submit your CV to apply for <strong>{{ job.title }}</strong></p>
+        </div>
+        
+        <form id="cv-form" action="{{ url_for('cv_analysis', job_id=job.id) }}" method="POST" enctype="multipart/form-data">
+            <div class="file-upload-wrapper">
+                <div class="file-upload-input">
+                    <i class="fas fa-file-upload"></i>
+                    <p>Drag and drop your CV here</p>
+                    <span class="file-hint">Supported formats: PDF, DOCX, DOC (Max 5MB)</span>
+                    <input type="file" id="cv-file" name="cv" accept=".pdf,.docx,.doc" required>
+                </div>
+                <div class="file-name" id="file-name-display"></div>
+            </div>
+            
+            <input type="hidden" name="job_id" value="{{ job.id }}">
+            
+            <button type="submit" class="submit-btn" id="submit-button">
+                <span>Submit Application</span>
+                <i class="fas fa-arrow-right"></i>
+                <div class="spinner" id="spinner"></div>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('cv-file');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const form = document.getElementById('cv-form');
+        const submitButton = document.getElementById('submit-button');
+        const spinner = document.getElementById('spinner');
+        const buttonText = submitButton.querySelector('span');
+        const buttonIcon = submitButton.querySelector('i');
+
+        // Display file name when selected
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const fileName = this.files[0].name;
+                fileNameDisplay.textContent = fileName;
+                fileNameDisplay.style.display = 'block';
+                
+                // Validate file size (max 5MB)
+                const fileSize = this.files[0].size / 1024 / 1024; // in MB
+                if (fileSize > 5) {
+                    alert('File size exceeds 5MB. Please choose a smaller file.');
+                    this.value = '';
+                    fileNameDisplay.style.display = 'none';
+                }
+            } else {
+                fileNameDisplay.style.display = 'none';
+            }
+        });
+
+        // Show loading state on form submission
+        form.addEventListener('submit', function(e) {
+            if (form.checkValidity()) {
+                submitButton.classList.add('loading');
+                buttonText.textContent = 'Uploading...';
+                buttonIcon.style.display = 'none';
+                spinner.style.display = 'block';
+            }
+        });
+
+        // Additional drag and drop functionality
+        const dropArea = document.querySelector('.file-upload-input');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            dropArea.style.borderColor = '#27AE60';
+            dropArea.style.backgroundColor = 'rgba(39, 174, 96, 0.05)';
+        }
+        
+        function unhighlight() {
+            dropArea.style.borderColor = 'rgba(255, 255, 255, 0.5)';
+            dropArea.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+        }
+        
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            
+            // Trigger change event
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        }
+    });
+</script>
+{% endblock %}

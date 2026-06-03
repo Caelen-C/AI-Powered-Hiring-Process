@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        color: white;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 80px 20px;
+        color: white;
+        font-size: 18px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .dashboard-container {
+        width: 90%;
+        max-width: 1200px;
+        margin: 40px auto;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(12px);
+        text-align: center;
+    }
+    
+    .dashboard-header {
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 20px;
+    }
+    
+    .dashboard-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .overview-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        cursor: pointer;
+        padding: 20px;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+    
+    .overview-container:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-circle {
+        width: 200px;
+        height: 200px;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-radius: 50%;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .progress-circle:hover {
+        transform: scale(1.05);
+    }
+
+    #circle-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 32px;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .score-label {
+        margin-top: 16px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 0.5px;
+    }
+
+    .progress-container {
+        width: 70%;
+        margin: 20px auto;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-container strong {
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .progress {
+        height: 24px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+        margin-top: 10px;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-bar {
+        height: 100%;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        color: white;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        transition: width 0.8s ease-in-out;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        min-width : 40px;
+    }
+
+
+/* Special styling for zero progress */
+.progress-bar-zero {
+    background: #dc3545 !important; /* Always red for zero */
+    opacity: 0.7;
+    text-align: left;
+    padding-left: 10px;
+}
+
+    .recommendation-section {
+        max-width: 700px;
+        margin: 0 auto;
+        text-align: left;
+        padding: 25px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    ul {
+        padding-left: 25px;
+        text-align: left;
+    }
+
+    li {
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    .section-title {
+        font-weight: bold;
+        font-size: 18px;
+        margin-top: 25px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .hint-text {
+        font-size: 14px;
+        color: #ccc;
+        font-style: italic;
+        margin-top: 20px;
+        display: inline-block;
+        padding: 8px 16px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .hint-text:hover {
+        background: rgba(0, 0, 0, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .action-button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .action-button:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* For colored progress bars */
+    .bg-danger {
+        background: linear-gradient(to right, #dc3545, #ff5363);
+    }
+    
+    .bg-warning {
+        background: linear-gradient(to right, #ffc107, #ffdb58);
+    }
+    
+    .bg-success {
+        background: linear-gradient(to right, #28a745, #34ce57);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            width: 95%;
+            padding: 20px;
+        }
+        
+        .progress-container {
+            width: 90%;
+        }
+    }
+
+    .events-container {
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        backdrop-filter: blur(8px);
+        overflow-x: auto;
+    }
+    
+    .events-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    
+    .events-table th {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #FFD700;
+        font-weight: 600;
+        padding: 15px 12px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        font-size: 14px;
+    }
+    
+    .events-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f1f1f1;
+        font-size: 14px;
+        vertical-align: top;
+    }
+    
+    .events-table tr:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .back-btn {
+        padding-bottom: 20px;
+        display: flex;
+        justify-content: start;
+    }
+
+    #back-btn {
+        padding: 5px 15px;
+        background-color: #FFD700;
+        color: rgb(69, 69, 69);
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+    }
+
+    #back-btn:hover {
+        background-color: #ffd900d3;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="back-btn">
+        <span id="back-btn">← Back</span>
+    </div>
+    {% if candidate is defined and candidate %}
+        <div class="dashboard-header">
+            <h2>Candidate Evaluation Dashboard</h2>
+        </div>
+
+        <!-- OVERVIEW SECTION -->
+        <div id="overview-section" class="overview-container" onclick="showDetails()">
+            <!-- Score Circle -->
+            <div style="position: relative; width: 200px; height: 200px;">
+                <canvas id="overallScoreChart" class="progress-circle"></canvas>
+                <div id="circle-text"></div>
+            </div>
+            <div class="score-label">
+                Overall Score
+            </div>
+
+            <div class="recommendation-section">
+                <div class="section-title">🧾 Final Recommendation</div>
+                <p><strong>{{ candidate.recommendation_decision }}</strong> — {{ candidate.recommendation_reason }}</p>
+
+                <div class="section-title">✅ Strengths</div>
+                <ul>
+                    {% for strength in candidate.overall_strengths %}
+                        <li>{{ strength }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="section-title">⚠️ Areas for Improvement</div>
+                <ul>
+                    {% for weakness in candidate.overall_weaknesses %}
+                        <li>{{ weakness }}</li>
+                    {% endfor %}
+                </ul>
+                
+                <span class="hint-text"><em>Click the chart above to view detailed evaluation</em></span>
+            </div>
+        </div>
+
+        <!-- DETAILS SECTION -->
+        <div id="details-section" style="display: none;">
+            <!-- CV Evaluation -->
+            <div class="progress-container">
+                <strong>📄 CV Evaluation</strong>
+                <p>Overview: <br> {{ candidate.cv_feedback }}</p>
+                <p>Strengths: <br>
+                {% for strengths in candidate.cv_strengths %}
+                {{ strengths }}
+                {% endfor %}</p>
+                <p>Improvement: <br>
+                {% for i in candidate.cv_improvements %}
+                {{ i }}
+                {% endfor %}</p>
+                <p>Recommendation: <br> {{ candidate.cv_recommendation }}</p>
+                <p>Candidate's Skill Match: {{ candidate.cv_skills_match }}</p>
+                <div class="progress">
+                    <div class="progress-bar {{ candidate.cv_color }}" style="width: {{ candidate.cv_score }}%;" role="progressbar">
+                        {{ candidate.cv_score }}%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interview Performance -->
+            <div class="progress-container">
+                <strong>🎤 Interview Performance</strong>
+                <p>{{ candidate.interview_feedback }}</p>
+                <div class="progress">
+                    <div class="progress-bar {{ candidate.interview_color }}" style="width: {{ candidate.interview_score }}%;" role="progressbar">
+                        {{ candidate.interview_score }}%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Test Results -->
+            <div class="progress-container">
+                <strong>💻 Technical Test Results</strong>
+                <p>{{ candidate.tech_feedback }}</p>
+                <div class="progress">
+                    <div class="progress-bar {{ candidate.tech_color }} {% if candidate.tech_score == 0 %}progress-bar-zero{% endif %}"
+                         style="width: {% if candidate.tech_score == 0 %}40px{% else %}{{ candidate.tech_score }}%{% endif %};"
+                         role="progressbar">
+                        {{ candidate.tech_score }}%
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="proctoring-section">
+                <h3>Proctoring Events</h3>
+                
+                {% if events %}
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Event Type</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr class="event-row {{ 'suspicious' if event.event_type in ['tab_switch', 'fullscreen_exit', 'face_not_detected'] }}">
+                            <td>{{ event.timestamp.strftime('%H:%M:%S') }}</td>
+                            <td>{{ event.event_type|replace('_', ' ')|title }}</td>
+                            <td>{{ event.details }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>No proctoring events recorded.</p>
+                {% endif %}
+                
+                <h3>Proctoring Snapshots</h3>
+                
+                {% if snapshots %}
+                <div class="snapshots-grid">
+                    {% for snapshot in snapshots %}
+                    <div class="snapshot-item">
+                        <p>{{ snapshot.timestamp.strftime('%H:%M:%S') }}</p>
+                        {% if snapshot.webcam_image %}
+                        <div class="snapshot-image">
+                            <img src="{{ snapshot.webcam_image }}" alt="Webcam snapshot">
+                        </div>
+                        {% endif %}
+                        {% if snapshot.screen_image %}
+                        <div class="snapshot-image">
+                            <img src="{{ snapshot.screen_image }}" alt="Screen snapshot">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No proctoring snapshots recorded.</p>
+                {% endif %}
+            </div>
+            
+            <!-- Back Button -->
+            <div style="text-align: center; margin-top: 40px;">
+                <button onclick="showOverview()" class="action-button">← Back to Summary Overview</button>
+            </div>
+        </div>
+        
+        <!-- Chart.js script for when candidate exists -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // Function to animate elements when they come into view
+            function fadeInElements() {
+                const elements = document.querySelectorAll('.progress-container, .recommendation-section');
+                elements.forEach((element, index) => {
+                    setTimeout(() => {
+                        element.style.opacity = '1';
+                        element.style.transform = 'translateY(0)';
+                    }, index * 150);
+                });
+            }
+            
+            // Initialize chart and animations after DOM is loaded
+            document.addEventListener('DOMContentLoaded', function() {
+                // Set initial state for animations
+                const elements = document.querySelectorAll('.progress-container, .recommendation-section');
+                elements.forEach(element => {
+                    element.style.opacity = '0';
+                    element.style.transform = 'translateY(20px)';
+                    element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                });
+                
+                // Create chart
+                var ctx = document.getElementById('overallScoreChart').getContext('2d');
+                var overallScore = {{ candidate.overall_score }};
+
+                function getColor(overallScore) {
+                    if (overallScore < 50) {
+                        return '#dc3545'; // bg-danger (red)
+                    } else if (overallScore < 75) {
+                        return '#ffc107'; // bg-warning (yellow)
+                    } else {
+                        return '#28a745'; // bg-success (green)
+                    }
+                }
+
+                var scoreColor = getColor(overallScore);
+
+                var overallScoreChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [overallScore, 100 - overallScore],
+                            backgroundColor: [scoreColor, 'rgba(255, 255, 255, 0.1)'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        cutout: '75%',
+                        responsive: false,
+                        plugins: {
+                            tooltip: { enabled: false },
+                            legend: { display: false }
+                        },
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true,
+                            duration: 1500,
+                            onComplete: fadeInElements
+                        }
+                    }
+                });
+
+                document.getElementById('circle-text').innerText = overallScore + "%";
+            });
+
+            function showDetails() {
+                document.getElementById('overview-section').style.display = 'none';
+                document.getElementById('details-section').style.display = 'block';
+                
+                // Animate progress bars when details section is shown
+                setTimeout(() => {
+                    const progressBars = document.querySelectorAll('.progress-bar');
+                    progressBars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }, 100);
+            }
+
+            function showOverview() {
+                document.getElementById('details-section').style.display = 'none';
+                document.getElementById('overview-section').style.display = 'flex';
+            }
+            
+            back_btn = document.getElementById('back-btn')
+            back_btn.addEventListener('click', function() {
+                window.location.href = `/job/{{ job_id }}/applications`
+            })
+        </script>
+    {% else %}
+        <!-- Display message when no candidate data is available -->
+        <div class="empty-message">
+            <h3>No candidate evaluation data available</h3>
+            <p>Please check back later or refresh the page to see updated results.</p>
+            <div style="margin-top: 20px;">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 6V12L16 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

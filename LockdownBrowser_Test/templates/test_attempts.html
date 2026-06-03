@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Test Attempts - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="attempts-container">
+    <h2>Attempts for "{{ test.title }}"</h2>
+    
+    {% if attempts %}
+    <table class="attempts-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>{{ attempt.student.username }}</td>
+                <td>{{ attempt.start_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ attempt.end_time.strftime('%Y-%m-%d %H:%M:%S') if attempt.end_time else 'In Progress' }}</td>
+                <td>{{ 'Completed' if attempt.is_completed else 'In Progress' }}</td>
+                <td>
+                    <a href="{{ url_for('review_attempt', attempt_id=attempt.id) }}" class="btn small">Review</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No attempts have been made for this test yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

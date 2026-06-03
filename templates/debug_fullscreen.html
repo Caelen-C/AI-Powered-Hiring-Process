@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullscreen Debug</title>
+    <style>
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ECF0F1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .fullscreen-prompt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ECF0F1;
+            padding: 20px;
+        }
+
+        .fullscreen-prompt h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .fullscreen-prompt p {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .fullscreen-prompt button {
+            background: linear-gradient(45deg, #3498DB, #2980B9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            margin-top: 20px;
+        }
+
+        .fullscreen-prompt button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 300px;
+            z-index: 9999;
+        }
+
+        .test-content {
+            display: none;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .test-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-info" id="debug-info">
+        <div>Debug Console:</div>
+        <div id="debug-log"></div>
+    </div>
+
+    <div id="fullscreenPrompt" class="fullscreen-prompt">
+        <div>
+            <h2>Enter Full Screen Mode</h2>
+            <p>Full screen mode is required for this proctored technical assessment.</p>
+            <p>To begin the test, please click the button below to enter full screen mode.</p>
+            <p><strong>Note:</strong> Your webcam and screen activity will be monitored during this assessment.</p>
+            <button id="enterFullscreenButton">
+                Go Full Screen
+            </button>
+        </div>
+    </div>
+
+    <div id="testContent" class="test-content">
+        <h1>Test Started!</h1>
+        <p>You are now in fullscreen mode.</p>
+        <button onclick="exitFullscreen()">Exit Fullscreen (for testing)</button>
+    </div>
+
+    <script>
+        // Debug logging function
+        function debugLog(message) {
+            console.log(message);
+            const debugElement = document.getElementById('debug-log');
+            const timestamp = new Date().toLocaleTimeString();
+            debugElement.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            // Keep only last 10 messages
+            const lines = debugElement.children;
+            if (lines.length > 10) {
+                debugElement.removeChild(lines[0]);
+            }
+        }
+
+        // Check browser capabilities
+        function checkBrowserSupport() {
+            debugLog('Checking browser support...');
+            
+            const elem = document.documentElement;
+            
+            if (elem.requestFullscreen) {
+                debugLog('✓ Standard requestFullscreen supported');
+                return 'standard';
+            } else if (elem.webkitRequestFullscreen) {
+                debugLog('✓ Webkit requestFullscreen supported');
+                return 'webkit';
+            } else if (elem.msRequestFullscreen) {
+                debugLog('✓ MS requestFullscreen supported');
+                return 'ms';
+            } else if (elem.mozRequestFullScreen) {
+                debugLog('✓ Mozilla requestFullscreen supported');
+                return 'moz';
+            } else {
+                debugLog('✗ No fullscreen API supported');
+                return 'none';
+            }
+        }
+
+        // Enhanced fullscreen request function
+        function requestFullscreen() {
+            debugLog('Attempting to request fullscreen...');
+            
+            const elem = document.documentElement;
+            let promise;
+
+            try {
+                if (elem.requestFullscreen) {
+                    promise = elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    promise = elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    promise = elem.msRequestFullscreen();
+                } else if (elem.mozRequestFullScreen) {
+                    promise = elem.mozRequestFullScreen();
+                } else {
+                    throw new Error('Fullscreen API is not supported');
+                }
+
+                // Handle promise if it exists (modern browsers)
+                if (promise && typeof promise.then === 'function') {
+                    debugLog('Promise-based fullscreen request');
+                    return promise;
+                } else {
+                    debugLog('Non-promise fullscreen request');
+                    // For older browsers, return a resolved promise
+                    return Promise.resolve();
+                }
+            } catch (error) {
+                debugLog(`Error requesting fullscreen: ${error.message}`);
+                return Promise.reject(error);
+            }
+        }
+
+        // Exit fullscreen function (for testing)
+        function exitFullscreen() {
+            debugLog('Attempting to exit fullscreen...');
+            
+            try {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                }
+            } catch (error) {
+                debugLog(`Error exiting fullscreen: ${error.message}`);
+            }
+        }
+
+        // Check if currently in fullscreen
+        function isFullscreen() {
+            return !!(document.fullscreenElement || 
+                     document.webkitFullscreenElement || 
+                     document.msFullscreenElement || 
+                     document.mozFullScreenElement);
+        }
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('DOM loaded');
+            
+            // Check browser support
+            const support = checkBrowserSupport();
+            
+            // Get elements
+            const fullscreenPrompt = document.getElementById('fullscreenPrompt');
+            const testContent = document.getElementById('testContent');
+            const enterFullscreenButton = document.getElementById('enterFullscreenButton');
+            
+            debugLog(`Elements found: prompt=${!!fullscreenPrompt}, content=${!!testContent}, button=${!!enterFullscreenButton}`);
+            
+            // Add click event listener
+            if (enterFullscreenButton) {
+                debugLog('Adding click event listener to button');
+                
+                enterFullscreenButton.addEventListener('click', function(e) {
+                    debugLog('Button clicked!');
+                    debugLog(`Event: ${e.type}, target: ${e.target.tagName}`);
+                    
+                    // Prevent any default behavior
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (support === 'none') {
+                        debugLog('Fullscreen not supported, showing alert');
+                        alert('Your browser does not support fullscreen mode. Please try a different browser.');
+                        return;
+                    }
+                    
+                    debugLog('Requesting fullscreen...');
+                    
+                    requestFullscreen()
+                        .then(() => {
+                            debugLog('Fullscreen request successful');
+                            
+                            // Small delay to ensure fullscreen is active
+                            setTimeout(() => {
+                                if (isFullscreen()) {
+                                    debugLog('Confirmed in fullscreen, hiding prompt');
+                                    fullscreenPrompt.style.display = 'none';
+                                    testContent.style.display = 'block';
+                                } else {
+                                    debugLog('Not in fullscreen after request');
+                                    alert('Failed to enter fullscreen mode. Please try again.');
+                                }
+                            }, 100);
+                        })
+                        .catch(error => {
+                            debugLog(`Fullscreen request failed: ${error.message}`);
+                            console.error('Fullscreen error:', error);
+                            alert(`Unable to enter fullscreen mode: ${error.message}. Please try again or use a different browser.`);
+                        });
+                });
+                
+                // Test if button is clickable
+                debugLog('Testing button clickability...');
+                const styles = window.getComputedStyle(enterFullscreenButton);
+                debugLog(`Button styles - display: ${styles.display}, visibility: ${styles.visibility}, pointer-events: ${styles.pointerEvents}`);
+                
+            } else {
+                debugLog('ERROR: Button element not found!');
+            }
+            
+            // Monitor fullscreen changes
+            ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange', 'mozfullscreenchange'].forEach(event => {
+                document.addEventListener(event, function() {
+                    debugLog(`Fullscreen change event: ${event}, isFullscreen: ${isFullscreen()}`);
+                });
+            });
+            
+            debugLog('Setup complete');
+        });
+
+        // Additional debugging - check if scripts are blocked
+        debugLog('Script executing...');
+        
+        // Test basic functionality
+        setTimeout(() => {
+            debugLog('Timeout test - scripts are running');
+        }, 1000);
+    </script>
+</body>
+</html>

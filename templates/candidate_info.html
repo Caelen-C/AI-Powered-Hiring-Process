@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Personal Information{% endblock %}
+
+{% block head %}
+    <style>
+        .info-form-body {
+            background-color: #2C3E50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .form-header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-header h2 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group label i {
+            margin-right: 8px;
+            color: #27AE60;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #27AE60;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-input:invalid {
+            border-color: #E74C3C;
+        }
+
+        .form-input:valid {
+            border-color: #27AE60;
+        }
+
+        .submit-btn {
+            margin-top: 20px;
+            width: 100%;
+            background: #27AE60;
+            border: none;
+            padding: 12px;
+            color: white;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 500;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #219150;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn i {
+            margin-left: 8px;
+        }
+
+        .submit-btn.loading {
+            background: #219150;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #E74C3C;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27AE60;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 576px) {
+            .form-container {
+                padding: 20px;
+            }
+
+            .form-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="info-form-body">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Personal Information</h2>
+                <p>Please provide your contact details to continue</p>
+            </div>
+
+            <form id="info-form" novalidate>
+                <div class="form-group">
+                    <label for="full-name">
+                        <i class="fas fa-user"></i>
+                        Full Name
+                    </label>
+                    <input
+                        type="text"
+                        id="full-name"
+                        name="full_name"
+                        class="form-input"
+                        placeholder="Enter your full name"
+                        required
+                        minlength="2"
+                    >
+                    <div class="error-message" id="name-error">Please enter a valid name (at least 2 characters)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i>
+                        Email Address
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-input"
+                        placeholder="Enter your email address"
+                        required
+                    >
+                    <div class="error-message" id="email-error">Please enter a valid email address</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">
+                        <i class="fas fa-phone"></i>
+                        Phone Number
+                    </label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        class="form-input"
+                        placeholder="Enter your phone number"
+                        required
+                        pattern="[0-9+\-\s\(\)]+"
+                    >
+                    <div class="error-message" id="phone-error">Please enter a valid phone number</div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-button">
+                    <span>Continue</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <div class="spinner" id="spinner"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('info-form');
+            const submitButton = document.getElementById('submit-button');
+            const spinner = document.getElementById('spinner');
+            const buttonText = submitButton.querySelector('span');
+            const buttonIcon = submitButton.querySelector('i');
+
+            // Input validation
+            const nameInput = document.getElementById('full-name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+
+            const nameError = document.getElementById('name-error');
+            const emailError = document.getElementById('email-error');
+            const phoneError = document.getElementById('phone-error');
+
+            // Real-time validation
+            nameInput.addEventListener('blur', validateName);
+            emailInput.addEventListener('blur', validateEmail);
+            phoneInput.addEventListener('blur', validatePhone);
+
+            function validateName() {
+                const name = nameInput.value.trim();
+                if (name.length < 2) {
+                    nameInput.classList.add('invalid');
+                    nameError.style.display = 'block';
+                    return false;
+                } else {
+                    nameInput.classList.remove('invalid');
+                    nameError.style.display = 'none';
+                    return true;
+                }
+            }
+
+            function validateEmail() {
+                const email = emailInput.value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    emailInput.classList.add('invalid');
+                    emailError.style.display = 'block';
+                    return false;
+                } else {
+                    emailInput.classList.remove('invalid');
+                    emailError.style.display = 'none';
+                    return true;
+                }
+            }
+
+            function validatePhone() {
+                const phone = phoneInput.value.trim();
+                const phoneRegex = /^[0-9+\-\s\(\)]{8,}$/;
+                if (!phoneRegex.test(phone)) {
+                    phoneInput.classList.add('invalid');
+                    phoneError.style.display = 'block';
+                    return false;
+                } else {
+                    phoneInput.classList.remove('invalid');
+                    phoneError.style.display = 'none';
+                    return true;
+                }
+            }
+
+            form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const isNameValid = validateName();
+    const isEmailValid = validateEmail();
+    const isPhoneValid = validatePhone();
+
+    if (isNameValid && isEmailValid && isPhoneValid) {
+        // Show loading state
+        submitButton.classList.add('loading');
+        buttonText.textContent = 'Processing...';
+        buttonIcon.style.display = 'none';
+        spinner.style.display = 'block';
+
+        const job_id = {{ job_id }}
+
+        // Prepare form data
+        const formData = {
+            full_name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            phone: phoneInput.value.trim()
+        };
+
+        // Send data to backend (adjust the URL to your endpoint)
+        fetch(`/candidate_info/${job_id}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("Submission failed");
+            return response.json(); // if server returns JSON
+        })
+        .then(data => {
+            if (data.redirect) {
+                console.log(data.redirect)
+                window.location.href = data.redirect;  // ✅ Redirect on frontend
+            } else {
+                throw new Error("No redirect URL in response");
+            }
+        })
+        .then(data => {
+
+            setTimeout(() => {
+                buttonText.textContent = 'Continue';
+                buttonIcon.style.display = 'inline';
+                submitButton.classList.remove('loading');
+                form.reset();
+            }, 2000);
+        })
+        .catch(err => {
+            console.error(err);
+            buttonText.textContent = 'Error!';
+            spinner.style.display = 'none';
+
+            setTimeout(() => {
+                buttonText.textContent = 'Continue';
+                buttonIcon.style.display = 'inline';
+                submitButton.classList.remove('loading');
+            }, 2000);
+        });
+    }
+});
+
+
+        });
+    </script>
+</body>
+{% endblock %}

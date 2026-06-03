@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Proctored Exam</title>
+    <script>
+        // Force fullscreen on exam start
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+        }
+
+        // Detect if user exits fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                alert("Fullscreen is required!");
+                enterFullscreen();
+            }
+        });
+
+        // Prevent tab switching
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                alert("Do not switch tabs!");
+                // Log this event to Flask backend
+                fetch('/log_cheating', { method: 'POST', body: "Tab switch detected" });
+            }
+        });
+
+        // Disable right-click
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Block Ctrl+C, Ctrl+V, Print Screen
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'p')) {
+                e.preventDefault();
+                alert("Copy-paste disabled!");
+            }
+        });
+
+        // Initialize
+        window.onload = enterFullscreen;
+    </script>
+    <video id="webcam" autoplay width="320" height="240"></video>
+    <script>
+        const webcam = document.getElementById('webcam');
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => webcam.srcObject = stream)
+            .catch(err => console.error("Webcam access denied:", err));
+    </script>
+</head>
+<body>
+    <h1>Exam in Progress</h1>
+    <p>Do not exit fullscreen or switch tabs!</p>
+</body>
+</html>

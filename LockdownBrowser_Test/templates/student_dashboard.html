@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Proctored Test System{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Student Dashboard</h2>
+    
+    <div class="tests-container">
+        <h3>Available Tests</h3>
+        
+        {% if tests %}
+        <table class="tests-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Duration</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td>{{ test.title }}</td>
+                    <td>{{ test.description|truncate(100) }}</td>
+                    <td>{{ test.duration_minutes }} minutes</td>
+                    <td>
+                        <a href="{{ url_for('start_test', test_id=test.id) }}" class="btn primary small">Start Test</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No tests are available at this time.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluation Configuration{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    body {
+        background-color: #2C3E50;
+        color: white;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .config-container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(12px);
+        max-width: 800px;
+        width: 90%;
+        margin: 60px auto;
+    }
+
+    .config-header {
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 20px;
+        text-align: center;
+    }
+
+    .config-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .config-header p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.95rem;
+        margin-top: 10px;
+    }
+
+    .config-section {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .config-section:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .slider-container {
+        margin: 30px 0;
+    }
+
+    .slider-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .slider-label .label-text {
+        font-size: 18px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .slider-label .percentage {
+        font-size: 20px;
+        font-weight: bold;
+        padding: 5px 12px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 20px;
+        min-width: 70px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .slider-label .percentage:hover {
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .range-slider {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        outline: none;
+        opacity: 0.8;
+        transition: opacity .2s;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .range-slider:hover {
+        opacity: 1;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #27AE60;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        transition: all 0.2s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:active {
+        transform: scale(1.2);
+        background: #219150;
+    }
+
+    .range-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #27AE60;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        transition: all 0.2s ease;
+        border: none;
+    }
+
+    .total-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 15px 25px;
+        border-radius: 12px;
+        margin: 30px 0;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .total-percentage {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .preset-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+        justify-content: center;
+    }
+
+    .preset-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .preset-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .preset-btn.active {
+        background: #27AE60;
+        border-color: #27AE60;
+    }
+
+    .save-btn {
+        width: 100%;
+        background: #27AE60;
+        border: none;
+        padding: 14px;
+        color: white;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 500;
+        transition: 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 30px;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background: #219150;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .save-btn:active {
+        transform: translateY(0);
+    }
+
+    .save-btn i {
+        margin-right: 8px;
+    }
+
+    .info-tooltip {
+        display: inline-block;
+        margin-left: 8px;
+        position: relative;
+        cursor: help;
+    }
+
+    .info-tooltip i {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 16px;
+    }
+
+    .info-tooltip .tooltip-text {
+        visibility: hidden;
+        width: 200px;
+        background-color: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 8px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -100px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 14px;
+        font-weight: normal;
+    }
+
+    .info-tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .edit-percentage {
+        position: absolute;
+        width: 80px;
+        padding: 5px;
+        font-size: 16px;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #27AE60;
+        color: white;
+        border-radius: 5px;
+        display: none;
+        z-index: 10;
+    }
+
+    /* Animation */
+    .slider-container {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.8s ease;
+    }
+
+    .slider-container.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .config-container {
+            width: 95%;
+            padding: 25px;
+            margin: 30px auto;
+        }
+
+        .slider-label {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .slider-label .percentage {
+            align-self: flex-end;
+        }
+
+        .preset-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+</style>
+
+<div class="config-container">
+    <div class="config-header">
+        <h2>Evaluation Criteria Configuration</h2>
+        <p>Customize the weightage for each assessment component to align with your hiring priorities</p>
+    </div>
+
+    <div class="preset-buttons">
+        <button class="preset-btn" id="balanced-preset">
+            <i class="fas fa-balance-scale"></i> Balanced (33/33/34)
+        </button>
+        <button class="preset-btn" id="cv-focused-preset">
+            <i class="fas fa-file-alt"></i> CV-Focused (60/20/20)
+        </button>
+        <button class="preset-btn" id="interview-focused-preset">
+            <i class="fas fa-microphone"></i> Interview-Focused (20/60/20)
+        </button>
+        <button class="preset-btn" id="tech-focused-preset">
+            <i class="fas fa-laptop-code"></i> Technical-Focused (20/20/60)
+        </button>
+    </div>
+
+    <form id="config-form" action="{{ url_for('admin_config') }}" method="POST">
+        <div class="config-section">
+            <div class="slider-container" id="slider-1">
+                <div class="slider-label">
+                    <span class="label-text">
+                        <i class="fas fa-file-alt"></i> CV Assessment
+                        <span class="info-tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltip-text">Evaluates candidate's background, experience and qualifications</span>
+                        </span>
+                    </span>
+                    <span class="percentage" id="cv-percentage">{{ cv_weight }}%</span>
+                </div>
+                <input type="range" min="5" max="90" value="{{ cv_weight }}" class="range-slider" id="cv-slider" name="cv_weight">
+            </div>
+
+            <div class="slider-container" id="slider-2">
+                <div class="slider-label">
+                    <span class="label-text">
+                        <i class="fas fa-microphone"></i> Interview Performance
+                        <span class="info-tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltip-text">Measures communication skills, cultural fit and behavioral competencies</span>
+                        </span>
+                    </span>
+                    <span class="percentage" id="interview-percentage">{{ interview_weight }}%</span>
+                </div>
+                <input type="range" min="5" max="90" value="{{ interview_weight }}" class="range-slider" id="interview-slider" name="interview_weight">
+            </div>
+
+            <div class="slider-container" id="slider-3">
+                <div class="slider-label">
+                    <span class="label-text">
+                        <i class="fas fa-laptop-code"></i> Technical Assessment
+                        <span class="info-tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltip-text">Evaluates technical skills, problem-solving ability and domain knowledge</span>
+                        </span>
+                    </span>
+                    <span class="percentage" id="tech-percentage">{{ tech_weight }}%</span>
+                </div>
+                <input type="range" min="5" max="90" value="{{ tech_weight }}" class="range-slider" id="tech-slider" name="tech_weight">
+            </div>
+        </div>
+
+        <div class="total-section">
+            <span>Total Weightage:</span>
+            <span class="total-percentage" id="total-percentage">{{ cv_weight + interview_weight + tech_weight }}%</span>
+        </div>
+
+        <!-- Input for direct editing -->
+        <input type="text" id="edit-percentage" class="edit-percentage">
+
+        <button type="submit" class="save-btn" id="save-btn">
+            <i class="fas fa-save"></i> Save Configuration
+        </button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get initial values from template
+        const initialCvWeight = {{ cv_weight }};
+        const initialInterviewWeight = {{ interview_weight }};
+        const initialTechWeight = {{ tech_weight }};
+
+        const cvSlider = document.getElementById('cv-slider');
+        const interviewSlider = document.getElementById('interview-slider');
+        const techSlider = document.getElementById('tech-slider');
+
+        const cvPercentage = document.getElementById('cv-percentage');
+        const interviewPercentage = document.getElementById('interview-percentage');
+        const techPercentage = document.getElementById('tech-percentage');
+
+        const totalPercentage = document.getElementById('total-percentage');
+        const saveBtn = document.getElementById('save-btn');
+        const editPercentage = document.getElementById('edit-percentage');
+
+        const balancedPreset = document.getElementById('balanced-preset');
+        const cvFocusedPreset = document.getElementById('cv-focused-preset');
+        const interviewFocusedPreset = document.getElementById('interview-focused-preset');
+        const techFocusedPreset = document.getElementById('tech-focused-preset');
+
+        let activeEditElement = null;
+
+        // Initialize animation
+        const sliders = document.querySelectorAll('.slider-container');
+        sliders.forEach((slider, index) => {
+            setTimeout(() => {
+                slider.classList.add('show');
+            }, index * 200);
+        });
+
+        // Minimum allowed value per slider
+        const MIN_VALUE = 5;
+
+        // Update the displayed percentage when slider changes
+        function updatePercentage(slider, display) {
+            display.textContent = slider.value + '%';
+
+            // Adapt color based on value
+            if (parseInt(slider.value) > 60) {
+                display.style.backgroundColor = 'rgba(39, 174, 96, 0.3)';  // Green
+            } else if (parseInt(slider.value) > 30) {
+                display.style.backgroundColor = 'rgba(241, 196, 15, 0.3)';  // Yellow
+            } else {
+                display.style.backgroundColor = 'rgba(0, 0, 0, 0.2)';  // Default dark
+            }
+        }
+
+        function updateTotal() {
+            const total = parseInt(cvSlider.value) + parseInt(interviewSlider.value) + parseInt(techSlider.value);
+            totalPercentage.textContent = total + '%';
+
+            // Highlight total if not equal to 100%
+            if (total !== 100) {
+                totalPercentage.style.color = '#ff8d8d';
+            } else {
+                totalPercentage.style.color = 'white';
+            }
+        }
+
+        // Function to check if current values match a preset and update active button
+        function checkAndUpdateActivePreset() {
+            const cv = parseInt(cvSlider.value);
+            const interview = parseInt(interviewSlider.value);
+            const tech = parseInt(techSlider.value);
+
+            // Remove active class from all buttons first
+            balancedPreset.classList.remove('active');
+            cvFocusedPreset.classList.remove('active');
+            interviewFocusedPreset.classList.remove('active');
+            techFocusedPreset.classList.remove('active');
+
+            // Check which preset matches current values
+            if (cv === 33 && interview === 33 && tech === 34) {
+                balancedPreset.classList.add('active');
+            } else if (cv === 60 && interview === 20 && tech === 20) {
+                cvFocusedPreset.classList.add('active');
+            } else if (cv === 20 && interview === 60 && tech === 20) {
+                interviewFocusedPreset.classList.add('active');
+            } else if (cv === 20 && interview === 20 && tech === 60) {
+                techFocusedPreset.classList.add('active');
+            }
+        }
+
+        // Function to update active preset button
+        function updateActivePreset(activeButton) {
+            // Remove active class from all preset buttons
+            balancedPreset.classList.remove('active');
+            cvFocusedPreset.classList.remove('active');
+            interviewFocusedPreset.classList.remove('active');
+            techFocusedPreset.classList.remove('active');
+
+            // Add active class to the clicked button
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+        }
+
+        // Preset configurations
+        balancedPreset.addEventListener('click', function() {
+            setPresetValues(33, 33, 34);
+            updateActivePreset(this);
+        });
+
+        cvFocusedPreset.addEventListener('click', function() {
+            setPresetValues(60, 20, 20);
+            updateActivePreset(this);
+        });
+
+        interviewFocusedPreset.addEventListener('click', function() {
+            setPresetValues(20, 60, 20);
+            updateActivePreset(this);
+        });
+
+        techFocusedPreset.addEventListener('click', function() {
+            setPresetValues(20, 20, 60);
+            updateActivePreset(this);
+        });
+
+        function setPresetValues(cv, interview, tech) {
+            cvSlider.value = cv;
+            interviewSlider.value = interview;
+            techSlider.value = tech;
+
+            updatePercentage(cvSlider, cvPercentage);
+            updatePercentage(interviewSlider, interviewPercentage);
+            updatePercentage(techSlider, techPercentage);
+
+            updateTotal();
+        }
+
+        // Direct percentage editing
+        function showEditInput(element, value) {
+            const rect = element.getBoundingClientRect();
+            editPercentage.style.top = (rect.top + window.scrollY) + 'px';
+            editPercentage.style.left = (rect.left + window.scrollX) + 'px';
+            editPercentage.value = value.replace('%', '');
+            editPercentage.style.display = 'block';
+            editPercentage.focus();
+            activeEditElement = element;
+        }
+
+        cvPercentage.addEventListener('click', function() {
+            showEditInput(this, this.textContent);
+        });
+
+        interviewPercentage.addEventListener('click', function() {
+            showEditInput(this, this.textContent);
+        });
+
+        techPercentage.addEventListener('click', function() {
+            showEditInput(this, this.textContent);
+        });
+
+        editPercentage.addEventListener('blur', function() {
+            this.style.display = 'none';
+            if (activeEditElement) {
+                let newValue = parseInt(this.value);
+
+                if (isNaN(newValue) || newValue < MIN_VALUE) {
+                    newValue = MIN_VALUE;
+                } else if (newValue > 90) {
+                    newValue = 90;
+                }
+
+                if (activeEditElement === cvPercentage) {
+                    cvSlider.value = newValue;
+                    updatePercentage(cvSlider, cvPercentage);
+                } else if (activeEditElement === interviewPercentage) {
+                    interviewSlider.value = newValue;
+                    updatePercentage(interviewSlider, interviewPercentage);
+                } else if (activeEditElement === techPercentage) {
+                    techSlider.value = newValue;
+                    updatePercentage(techSlider, techPercentage);
+                }
+
+                updateTotal();
+                checkAndUpdateActivePreset(); // Check if values match a preset
+                activeEditElement = null;
+            }
+        });
+
+        editPercentage.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                this.blur();
+            }
+        });
+
+        // Hide edit input when clicking elsewhere
+        document.addEventListener('click', function(e) {
+            if (e.target !== editPercentage && !e.target.classList.contains('percentage')) {
+                editPercentage.style.display = 'none';
+                activeEditElement = null;
+            }
+        });
+
+        // Add event listeners
+        cvSlider.addEventListener('input', function() {
+            updatePercentage(cvSlider, cvPercentage);
+            updateTotal();
+            checkAndUpdateActivePreset(); // Check if values match a preset
+        });
+
+        interviewSlider.addEventListener('input', function() {
+            updatePercentage(interviewSlider, interviewPercentage);
+            updateTotal();
+            checkAndUpdateActivePreset(); // Check if values match a preset
+        });
+
+        techSlider.addEventListener('input', function() {
+            updatePercentage(techSlider, techPercentage);
+            updateTotal();
+            checkAndUpdateActivePreset(); // Check if values match a preset
+        });
+
+        // Initialize displays with existing values
+        updatePercentage(cvSlider, cvPercentage);
+        updatePercentage(interviewSlider, interviewPercentage);
+        updatePercentage(techSlider, techPercentage);
+        updateTotal();
+
+        // Check and set the appropriate preset button as active on load
+        checkAndUpdateActivePreset();
+    });
+</script>
+{% endblock %}

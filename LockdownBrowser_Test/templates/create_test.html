@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Create Test - Proctored Test System{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Create New Test</h2>
+    
+    <form method="post">
+        <div class="form-group">
+            <label for="title">Test Title</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="duration">Duration (minutes)</label>
+            <input type="number" id="duration" name="duration" value="60" min="1" required>
+        </div>
+        
+        <button type="submit" class="btn primary">Create Test</button>
+    </form>
+</div>
+{% endblock %}

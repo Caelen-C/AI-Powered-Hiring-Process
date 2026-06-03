@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Application Pending{% endblock %}
+
+{% block content %}
+    <div style="
+        max-width: 600px;
+        margin: 100px auto;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        font-family: 'Arial', sans-serif;
+    ">
+        <div style="
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background-color: #f0f9ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        ">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z" fill="#4dabf7"/>
+            </svg>
+        </div>
+        
+        <h1 style="
+            color: #BDC3C7;
+            font-size: 28px;
+            margin-bottom: 16px;
+        ">Your application is pending</h1>
+        
+        <p style="
+            color: #BDC3C7;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        ">We have received your application and our team is currently reviewing it. We'll get back to you soon!</p>
+        
+        <a href="/" style="
+            display: inline-block;
+            background-color: #4dabf7;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        ">View other jobs →</a>
+    </div>
+{% endblock %}

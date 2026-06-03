@@ -1,0 +1,13 @@
+pdfplumber
+python-docx
+flask 
+flask-sqlalchemy 
+flask-wtf 
+flask-cors 
+flask-login 
+flask-migrate
+openai-whisper
+opensmile
+librosa
+requests
+moviepy

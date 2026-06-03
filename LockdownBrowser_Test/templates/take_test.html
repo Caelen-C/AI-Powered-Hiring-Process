@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Take Test - {{ test.title }}{% endblock %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='js/proctoring.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const attemptId = {{ attempt.id }};
+        const remainingSeconds = {{ remaining_seconds }};
+        let fullscreenExitCount = 0;
+        let isManualSubmit = false;
+
+        // Fullscreen prompt
+        const fullscreenPrompt = document.getElementById('fullscreenPrompt');
+        const fullscreenPrompt2 = document.getElementById('fullscreenPrompt2');
+        const testContent = document.getElementById('testContent');
+        const enterFullscreenButton = document.getElementById('enterFullscreenButton');
+        const enterFullscreenButton2 = document.getElementById('enterFullscreenButton2');
+
+        fullscreenPrompt2.style.display = 'none'; // Hide the second prompt initially
+
+        enterFullscreenButton.addEventListener('click', function() {
+            requestFullscreen().then(() => {
+                fullscreenPrompt.style.display = 'none';
+                testContent.style.display = 'block';
+                startTest(attemptId, remainingSeconds);
+            }).catch(err => {
+                console.error('Failed to enter full screen mode:', err);
+            });
+        });
+
+        enterFullscreenButton2.addEventListener('click', function() {
+            requestFullscreen().then(() => {
+                fullscreenPrompt2.style.display = 'none';
+                testContent.style.display = 'block';
+            }).catch(err => {
+                console.error('Failed to enter full screen mode:', err);
+            });
+        });
+
+        function requestFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                return elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                return elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                return elem.msRequestFullscreen();
+            } else {
+                return Promise.reject(new Error('Fullscreen API is not supported'));
+            }
+        }
+
+        function startTest(attemptId, remainingSeconds) {
+            // Initialize proctoring
+            initProctoring(attemptId);
+            
+            // Timer functionality
+            const timerDisplay = document.getElementById('timer');
+            let timeLeft = remainingSeconds;
+            
+            function updateTimer() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('test-form').submit();
+                }
+                
+                timeLeft--;
+            }
+            
+            updateTimer();
+            const timerInterval = setInterval(updateTimer, 1000);
+            
+            // Disable right-click
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                logProctoringEvent(attemptId, 'right_click_attempt', 'User attempted to right-click');
+            });
+            
+            // Monitor tab/window switching
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'hidden') {
+                    logProctoringEvent(attemptId, 'tab_switch', 'User switched tabs or minimized window');
+                }
+            });
+            
+            // Monitor fullscreen exit
+            document.addEventListener('fullscreenchange', function() {
+                if (!document.fullscreenElement) {
+                    fullscreenExitCount++;
+                    logProctoringEvent(attemptId, 'fullscreen_exit', `User exited fullscreen mode ${fullscreenExitCount} time(s)`);
+                    
+                    if (fullscreenExitCount === 1) {
+                        alert('Please re-enter full screen mode to continue the test.');
+                        fullscreenPrompt2.style.display = 'block';
+                        testContent.style.display = 'none';
+                    } else if (fullscreenExitCount === 2) {
+                        clearInterval(timerInterval);
+                        document.getElementById('test-form').submit();
+                    }
+                }
+            });
+            
+            // Prevent keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Prevent Ctrl+C, Ctrl+V, etc.
+                if ((e.ctrlKey || e.metaKey) && 
+                    (e.key === 'c' || e.key === 'v' || e.key === 'a' || 
+                     e.key === 'x' || e.key === 'p' || e.key === 's')) {
+                    e.preventDefault();
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', `User attempted keyboard shortcut: Ctrl+${e.key}`);
+                }
+                
+                // Prevent Alt+Tab
+                if (e.altKey && e.key === 'Tab') {
+                    e.preventDefault();
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', 'User attempted Alt+Tab');
+                }
+                
+                // Prevent F12 (dev tools)
+                if (e.key === 'F12') {
+                    e.preventDefault();
+                    logProctoringEvent(attemptId, 'keyboard_shortcut', 'User attempted to open dev tools with F12');
+                }
+            });
+            
+            // Confirm before leaving the page
+            window.addEventListener('beforeunload', function(e) {
+                if (isManualSubmit) {
+                    const confirmationMessage = 'Are you sure you want to leave the test? Your progress might not be saved.';
+                    e.returnValue = confirmationMessage;
+                    return confirmationMessage;
+                }
+            });
+
+            // Handle manual submit
+            document.getElementById('test-form').addEventListener('submit', function(e) {
+                isManualSubmit = true;
+            });
+        }
+    });
+</script>
+<style>
+    body {
+        overflow: hidden; /* Prevent scrolling */
+    }
+    
+    .proctoring-info {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(255, 0, 0, 0.2);
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 12px;
+    }
+    
+    .webcam-feed {
+        width: 160px;
+        height: 120px;
+        border: 1px solid #ccc;
+        margin-bottom: 5px;
+        background-color: #f0f0f0;
+    }
+    
+    #timer {
+        font-size: 24px;
+        font-weight: bold;
+        color: #d9534f;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="fullscreenPrompt" class="fullscreen-prompt">
+    <h2>Enter Full Screen Mode</h2>
+    <p>Full screen mode is required for this test.</p>
+    <p>To begin the test, please click the button below to enter full screen mode.</p>
+    <button id="enterFullscreenButton">Go Full Screen</button>
+</div>
+
+<div id="fullscreenPrompt2" class="fullscreen-prompt">
+    <h2>Warning: Full screen mode exited.</h2>
+    <p>Please click the button below to enter full screen mode. If you exit full screen mode again, the test will be terminated.</p>
+    <button id="enterFullscreenButton2">Go Full Screen</button>
+</div>
+
+<div id="testContent" class="test-content" style="display: none;">
+    <div class="test-header">
+        <h2>{{ test.title }}</h2>
+        <div id="timer" class="timer"></div>
+    </div>
+    
+    <div class="proctoring-info">
+        <p>Proctoring Active</p>
+        <div id="webcam-feed" class="webcam-feed"></div>
+    </div>
+    
+    <form id="test-form" method="post" action="{{ url_for('submit_test', attempt_id=attempt.id) }}">
+        {% for question in questions %}
+        <div class="question-container">
+            <h3>Question {{ loop.index }}</h3>
+            <p>{{ question.question_text }}</p>
+            
+            {% if question.question_type == 'multiple_choice' %}
+            <div class="options-container">
+                {% for option in question.options %}
+                <div class="option">
+                    <input type="radio" name="question_{{ question.id }}" id="option_{{ option.id }}" value="{{ option.id }}">
+                    <label for="option_{{ option.id }}">{{ option.option_text }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-answer">
+                <textarea name="question_{{ question.id }}" rows="4" placeholder="Your answer"></textarea>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn primary">Submit Test</button>
+    </form>
+</div>
+{% endblock %}
